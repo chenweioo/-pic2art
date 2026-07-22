@@ -5,4 +5,4 @@ replicate>=0.25.0
 Pillow>=10.0.0
 requests>=2.31.0
 python-dotenv>=1.0.0
-pyngrok>=7.0.0
+huggingface-hub>=0.20.0
