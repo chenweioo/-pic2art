@@ -1,0 +1,20 @@
+{
+  "styles": [
+    {
+      "id": "doodle_sad",
+      "name": "丧气涂鸦·荒诞风",
+      "description": "扁平线条，无阴影，带随机手写涂鸦字",
+      "prompt": "A flat vector doodle illustration, rough messy black line art, simple 2D cartoon style. Based on the main subject, create an absurd and nihilistic vibe. Featuring blank white speech bubbles and random scribble marks. Absolutely no shading, flat cel-shaded colors, minimalist background, (masterpiece, best quality).",
+      "negative_prompt": "photorealistic, 3d render, shadow, dark shade, gradient, intricate details, oil painting, texture, brush strokes, realistic face, Chinese characters, text, words, names",
+      "controlnet_scale": 0.7
+    },
+    {
+      "id": "watercolor_soft",
+      "name": "温柔水彩风",
+      "description": "柔和边缘，半透明质感",
+      "prompt": "Soft watercolor painting, wet texture, gentle brush strokes, dreamy atmosphere, soft pastel colors, (masterpiece, high quality).",
+      "negative_prompt": "photorealistic, 3d, sharp lines, oil painting, dark shadows",
+      "controlnet_scale": 0.5
+    }
+  ]
+}

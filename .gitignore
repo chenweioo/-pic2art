@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+static/generated/
+*.log
+/tmp/
+current_url.txt
+_test*
+_quick_test*
+tunnel_mgr.py
+keepalive.py
+start.bat
+run.py

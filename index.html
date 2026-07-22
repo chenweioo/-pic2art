@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片风格化插画生成器</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: #f5f0eb;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.08);
+    max-width: 540px;
+    width: 100%;
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 20px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    color: #1a1a1a;
+    letter-spacing: 0.5px;
+  }
+
+  /* 上传区 */
+  .upload-zone {
+    border: 2px dashed #d0c8bd;
+    border-radius: 14px;
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone:hover,
+  .upload-zone.dragover { border-color: #8c7b6b; background: #faf7f3; }
+  .upload-zone.has-image { padding: 10px; }
+  .upload-zone .icon { font-size: 40px; margin-bottom: 8px; transition: opacity .2s; }
+  .upload-zone .hint { font-size: 14px; color: #999; transition: opacity .2s; }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+  .preview-img {
+    max-width: 100%; max-height: 260px; border-radius: 10px;
+    object-fit: contain; display: none;
+  }
+
+  /* 表单 */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 14px; font-weight: 600; color: #555; }
+
+  select {
+    appearance: none;
+    background: #f9f7f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 14px center;
+    padding: 12px 36px 12px 14px;
+    border: 1px solid #ddd; border-radius: 10px;
+    font-size: 15px; color: #333; cursor: pointer; transition: border-color .2s;
+  }
+  select:focus { outline: none; border-color: #8c7b6b; }
+
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-row input[type="range"] {
+    flex: 1; -webkit-appearance: none; height: 6px;
+    border-radius: 3px; background: #e5ddd3; outline: none;
+  }
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px;
+    border-radius: 50%; background: #8c7b6b; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .slider-row input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #8c7b6b; cursor: pointer; border: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .slider-val {
+    min-width: 42px; text-align: center;
+    font-weight: 700; font-size: 16px; color: #8c7b6b;
+  }
+
+  .btn {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    font-size: 17px; font-weight: 700; cursor: pointer;
+    transition: background .2s, opacity .2s;
+    color: #fff; letter-spacing: 1px;
+  }
+  .btn-primary { background: #8c7b6b; }
+  .btn-primary:hover:not(:disabled) { background: #6b5d4f; }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-download { background: #4a7c59; margin-top: 8px; }
+  .btn-download:hover { background: #3a6347; }
+
+  /* 状态 */
+  .status { text-align: center; font-size: 14px; min-height: 22px; }
+  .status.loading { color: #8c7b6b; }
+  .status.error   { color: #c0392b; }
+  .status.success { color: #4a7c59; }
+
+  .result { display: none; flex-direction: column; gap: 16px; }
+  .result.show { display: flex; }
+  .result img {
+    width: 100%; border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+  }
+
+  .spinner {
+    display: none; width: 28px; height: 28px;
+    border: 3px solid #e5ddd3; border-top-color: #8c7b6b;
+    border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto;
+  }
+  .spinner.show { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🎨 图片风格化插画生成器</h1>
+  <div id="tunnelUrl" style="text-align:center;font-size:12px;color:#8c7b6b;word-break:break-all;min-height:18px;">加载中…</div>
+
+  <!-- 上传 -->
+  <div class="upload-zone" id="uploadZone">
+    <div class="icon">🖼️</div>
+    <div class="hint">拖拽图片到此处，或点击上传<br>支持 JPG / PNG</div>
+    <img class="preview-img" id="preview" alt="预览">
+    <input type="file" id="fileInput" accept="image/jpeg,image/png">
+  </div>
+
+  <!-- 风格选择 -->
+  <div class="field">
+    <label for="styleSelect">🎭 插画风格</label>
+    <select id="styleSelect">
+      <option value="">加载中…</option>
+    </select>
+  </div>
+
+  <!-- 还原度滑块 -->
+  <div class="field">
+    <label for="strengthSlider">⚖️ 还原度</label>
+    <div class="slider-row">
+      <input type="range" id="strengthSlider" min="0" max="100" value="50">
+      <span class="slider-val" id="strengthVal">50</span>
+    </div>
+  </div>
+
+  <!-- 生成 -->
+  <button class="btn btn-primary" id="generateBtn">✨ 生成插画</button>
+
+  <!-- 状态 & 结果 -->
+  <div class="spinner" id="spinner"></div>
+  <div class="status" id="status"></div>
+  <div class="result" id="result">
+    <img id="resultImg" alt="生成结果">
+    <button class="btn btn-download" id="downloadBtn">⬇️ 下载图片</button>
+  </div>
+</div>
+
+<script>
+const uploadZone   = document.getElementById('uploadZone');
+const fileInput    = document.getElementById('fileInput');
+const preview      = document.getElementById('preview');
+const styleSelect  = document.getElementById('styleSelect');
+const strengthSlider = document.getElementById('strengthSlider');
+const strengthVal  = document.getElementById('strengthVal');
+const generateBtn  = document.getElementById('generateBtn');
+const spinner      = document.getElementById('spinner');
+const statusEl     = document.getElementById('status');
+const resultDiv    = document.getElementById('result');
+const resultImg    = document.getElementById('resultImg');
+const downloadBtn  = document.getElementById('downloadBtn');
+const tunnelUrl    = document.getElementById('tunnelUrl');
+
+// ---- 加载当前公网链接 ----
+async function loadTunnelUrl() {
+  try {
+    const resp = await fetch('/url');
+    const data = await resp.json();
+    if (data.url) {
+      tunnelUrl.innerHTML = '🔗 <b>' + data.url + '</b>';
+    } else {
+      tunnelUrl.textContent = '隧道重连中…';
+      setTimeout(loadTunnelUrl, 5000);
+    }
+  } catch {
+    tunnelUrl.textContent = '';
+  }
+}
+loadTunnelUrl();
+
+let uploadedFile = null;
+
+// ---- 加载风格列表 ----
+async function loadStyles() {
+  try {
+    const resp = await fetch('/styles');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    styleSelect.innerHTML = '';
+    if (!data.styles || data.styles.length === 0) {
+      styleSelect.innerHTML = '<option value="">无可用风格</option>';
+      return;
+    }
+    data.styles.forEach((s, i) => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.name} — ${s.description}`;
+      if (i === 0) opt.selected = true;
+      styleSelect.appendChild(opt);
+    });
+  } catch (err) {
+    styleSelect.innerHTML = '<option value="">加载失败</option>';
+    setStatus('加载风格失败，请刷新重试', 'error');
+  }
+}
+loadStyles();
+
+// ---- 文件上传 ----
+fileInput.addEventListener('change', handleFile);
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const files = e.dataTransfer.files;
+  if (files.length > 0) { fileInput.files = files; handleFile(); }
+});
+
+function handleFile() {
+  const file = fileInput.files[0];
+  if (!file) return;
+  if (!['image/jpeg', 'image/png'].includes(file.type)) {
+    setStatus('仅支持 JPG / PNG 格式', 'error');
+    fileInput.value = '';
+    return;
+  }
+  uploadedFile = file;
+  uploadZone.classList.add('has-image');
+  const reader = new FileReader();
+  reader.onload = e => {
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    uploadZone.querySelector('.icon').style.display = 'none';
+    uploadZone.querySelector('.hint').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+  resetResult();
+}
+
+// ---- 滑块 ----
+strengthSlider.addEventListener('input', () => { strengthVal.textContent = strengthSlider.value; });
+
+// ---- 生成 ----
+generateBtn.addEventListener('click', async () => {
+  if (!uploadedFile) { setStatus('请先上传一张图片', 'error'); return; }
+  const styleId = styleSelect.value;
+  if (!styleId) { setStatus('请选择一个风格', 'error'); return; }
+
+  generateBtn.disabled = true;
+  spinner.classList.add('show');
+  setStatus('AI 正在生成插画中，请稍候…', 'loading');
+  resetResult();
+
+  try {
+    const form = new FormData();
+    form.append('file', uploadedFile);
+    form.append('style_id', styleId);
+    form.append('strength', strengthSlider.value);
+
+    // 2 分钟超时（SDXL 冷启动约 30-60s）
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 120000);
+    const resp = await fetch('/generate', { method: 'POST', body: form, signal: controller.signal })
+      .finally(() => clearTimeout(timeoutId));
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => null);
+      throw new Error(errData?.detail || `服务器错误 (${resp.status})`);
+    }
+
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    if (resultImg.src && resultImg.src.startsWith('blob:')) URL.revokeObjectURL(resultImg.src);
+
+    resultImg.src = url;
+    resultDiv.classList.add('show');
+    setStatus('✅ 生成成功！', 'success');
+
+    downloadBtn.onclick = () => {
+      const a = document.createElement('a');
+      a.href = url; a.download = `styled_${styleId}.jpg`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    };
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      setStatus('❌ 生成超时（超过 2 分钟），请重试', 'error');
+    } else {
+      setStatus(`❌ ${err.message}`, 'error');
+    }
+  } finally {
+    generateBtn.disabled = false;
+    spinner.classList.remove('show');
+  }
+});
+
+function setStatus(msg, type) { statusEl.textContent = msg; statusEl.className = 'status ' + type; }
+function resetResult() {
+  resultDiv.classList.remove('show');
+  if (resultImg.src && resultImg.src.startsWith('blob:')) URL.revokeObjectURL(resultImg.src);
+  resultImg.src = '';
+}
+</script>
+</body>
+</html>
