@@ -29,21 +29,19 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from openai import OpenAI
 from PIL import Image
 
 load_dotenv()
 dashscope.api_key = os.getenv("DASHSCOPE_API_KEY", "")
-from dashscope import ImageSynthesis
+from dashscope import Generation, ImageSynthesis, MultiModalConversation
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# ---- LLM Client ----
+# ---- LLM Config ----
 _llm_api_key = os.getenv("LLM_API_KEY") or os.getenv("DASHSCOPE_API_KEY", "")
-_llm_base_url = os.getenv("LLM_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
 _llm_model = os.getenv("LLM_MODEL", "qwen-plus")
 _vision_model = os.getenv("VISION_MODEL", "qwen-vl-plus")
-_llm_client = OpenAI(api_key=_llm_api_key, base_url=_llm_base_url) if _llm_api_key else None
+_llm_ok = bool(_llm_api_key)
 
 # ---- Styles ----
 with open(BASE_DIR / "styles.json", encoding="utf-8") as f:
@@ -275,15 +273,18 @@ def _ivoice(tid: str, prompt: str, size: str, voice_id: str, voice_script: str):
 # Workers — Copy (文案)
 # ============================================================
 def _llm_chat(messages: list, temperature: float = 0.7, max_tokens: int = 1200, model: str = None) -> str:
-    """Call LLM via OpenAI-compatible API."""
-    if not _llm_client:
+    """Call LLM via DashScope Generation API."""
+    if not _llm_ok:
         raise RuntimeError("未配置 LLM API Key。请设置 LLM_API_KEY 或 DASHSCOPE_API_KEY 环境变量。")
     model = model or _llm_model
-    r = _llm_client.chat.completions.create(
+    r = Generation.call(
         model=model, messages=messages,
         temperature=temperature, max_tokens=max_tokens,
+        result_format="message",
     )
-    return r.choices[0].message.content.strip()
+    if r.status_code != 200:
+        raise RuntimeError(f"LLM error: {r.message or r.code}")
+    return r.output.choices[0].message.content.strip()
 
 
 def _text2text(tid: str, scenario: str, answers: dict, free_text: str, style_id: str):
@@ -326,6 +327,25 @@ def _text2text(tid: str, scenario: str, answers: dict, free_text: str, style_id:
         _tasks[tid] = {"status": "failed", "error": str(e)[:200]}
 
 
+def _call_vision(system_prompt: str, user_content: list, temperature: float = 0.7, max_tokens: int = 1200) -> str:
+    """Call DashScope MultiModalConversation and return text result."""
+    if not _llm_ok:
+        raise RuntimeError("未配置 LLM API Key。请设置 LLM_API_KEY 或 DASHSCOPE_API_KEY 环境变量。")
+    r = MultiModalConversation.call(
+        model=_vision_model,
+        messages=[{"role": "system", "content": [{"text": system_prompt}]},
+                   {"role": "user", "content": user_content}],
+        temperature=temperature, max_tokens=max_tokens,
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"Vision error: {r.message or r.code}")
+    # MultiModalConversation returns content as list of dicts
+    out = r.output.choices[0].message.content
+    if isinstance(out, list):
+        out = "".join(item.get("text", "") for item in out if isinstance(item, dict))
+    return out.strip()
+
+
 def _img2text(tid: str, image_b64: str, purpose: str, style_id: str):
     """图生文：多模态视觉理解 → 生成文案"""
     try:
@@ -343,14 +363,14 @@ def _img2text(tid: str, image_b64: str, purpose: str, style_id: str):
 
         vision_prompt = purpose_map.get(purpose, purpose_map["描述图片内容"])
 
-        # Call vision model
-        result = _llm_chat([
-            {"role": "system", "content": f"你是一个专业的文案创作助手。{style_prompt}"},
-            {"role": "user", "content": [
-                {"type": "text", "text": f"{vision_prompt}\n\n请用以下风格创作：{style_prompt}\n只输出文案内容，不要有任何前缀说明。"},
-                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image_b64}"}},
-            ]},
-        ], temperature=temperature, max_tokens=1200, model=_vision_model)
+        result = _call_vision(
+            system_prompt=f"你是一个专业的文案创作助手。{style_prompt}",
+            user_content=[
+                {"text": f"{vision_prompt}\n\n请用以下风格创作：{style_prompt}\n只输出文案内容，不要有任何前缀说明。"},
+                {"image": f"data:image/jpeg;base64,{image_b64}"},
+            ],
+            temperature=temperature, max_tokens=1200,
+        )
 
         _tasks[tid] = {"status": "done", "text": result, "style": style_id}
     except Exception as e:
@@ -387,9 +407,9 @@ def _video2text(tid: str, video_data: bytes, purpose: str, style_id: str):
 
         vision_prompt = purpose_map.get(purpose, purpose_map["概括视频内容"])
 
-        # Build multi-image message content
-        content = [
-            {"type": "text", "text": f"""以下是从一个视频中提取的{len(frames)}个关键帧（按时间顺序）。
+        # Build DashScope-format multimodal content
+        user_content = [
+            {"text": f"""以下是从一个视频中提取的{len(frames)}个关键帧（按时间顺序）。
 请综合分析这些帧，理解视频的主题、氛围和内容变化。
 
 {vision_prompt}
@@ -400,15 +420,13 @@ def _video2text(tid: str, video_data: bytes, purpose: str, style_id: str):
         ]
         for frame_bytes in frames:
             frame_b64 = base64.b64encode(frame_bytes).decode("utf-8")
-            content.append({
-                "type": "image_url",
-                "image_url": {"url": f"data:image/jpeg;base64,{frame_b64}"},
-            })
+            user_content.append({"image": f"data:image/jpeg;base64,{frame_b64}"})
 
-        result = _llm_chat([
-            {"role": "system", "content": f"你是一个专业的视频文案创作助手。{style_prompt}"},
-            {"role": "user", "content": content},
-        ], temperature=temperature, max_tokens=1200, model=_vision_model)
+        result = _call_vision(
+            system_prompt=f"你是一个专业的视频文案创作助手。{style_prompt}",
+            user_content=user_content,
+            temperature=temperature, max_tokens=1200,
+        )
 
         _tasks[tid] = {"status": "done", "text": result, "style": style_id}
     except Exception as e:
@@ -616,7 +634,7 @@ def health():
         "ok": True,
         "t2i": T2I_MODEL, "i2i": I2I_MODEL, "t2v": T2V_MODEL,
         "tts": "edge-tts", "ivoice": _has_ffmpeg(),
-        "llm": bool(_llm_client), "llm_model": _llm_model, "vision_model": _vision_model,
+        "llm": _llm_ok, "llm_model": _llm_model, "vision_model": _vision_model,
         "tasks": len(_tasks),
     }
 
