@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 static/generated/
+results/
 *.log
 /tmp/
 current_url.txt

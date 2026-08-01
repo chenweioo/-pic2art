@@ -2,6 +2,7 @@
 *.pptx
 *.xlsx
 *.txt
+!requirements.txt
 *.jpg
 *.png
 !*.jpeg
