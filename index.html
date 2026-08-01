@@ -2,330 +2,889 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>图片风格化插画生成器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>阿拉丁 · AI 创作</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a18; --s1:#131325; --s2:#1a1a30; --s3:#242440;
+  --border:rgba(255,255,255,.06); --border2:rgba(255,255,255,.1);
+  --text:#edecf2; --text2:#a8a4c0; --text3:#605c78;
+  --gold:#d4a853; --gl:#e2c478; --green:#6fc99a; --red:#e87878;
+  --r:10px; --rs:6px;
+  --font:Inter,-apple-system,PingFang SC,Microsoft YaHei,sans-serif;
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  background-image:radial-gradient(ellipse 80% 40% at 50% -20%,rgba(212,168,83,.04),transparent 60%),
+    radial-gradient(ellipse 30% 30% at 85% 95%,rgba(192,132,124,.03),transparent 50%);
+}
+.app{max-width:520px;margin:0 auto;padding:20px 12px 32px}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                 "Microsoft YaHei", "Helvetica Neue", sans-serif;
-    background: #f5f0eb;
-    color: #333;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 24px 16px;
-  }
+/* Header */
+.header{text-align:center;margin-bottom:12px}
+.logo{font-size:26px;font-weight:800;background:linear-gradient(135deg,var(--gold),var(--gl),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{font-size:10px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
 
-  .card {
-    background: #fff;
-    border-radius: 20px;
-    box-shadow: 0 8px 40px rgba(0,0,0,.08);
-    max-width: 540px;
-    width: 100%;
-    padding: 36px 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    margin-top: 20px;
-  }
+/* Top Tab Bar */
+.tab-bar{display:flex;background:var(--s1);border-radius:28px;padding:2px;margin-bottom:10px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:9px 4px;border:none;border-radius:26px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);background:transparent;display:flex;align-items:center;justify-content:center;gap:4px;font-family:var(--font);transition:all .15s}
+.tab-btn.active{background:var(--s3);color:var(--gold)}
 
-  h1 {
-    font-size: 24px;
-    font-weight: 700;
-    text-align: center;
-    color: #1a1a1a;
-    letter-spacing: 0.5px;
-  }
+/* Sub Tabs */
+.sub-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.sub-btn{flex:1;min-width:70px;padding:6px 8px;border:1px solid var(--border);border-radius:var(--rs);background:var(--s2);color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);text-align:center;transition:all .15s;white-space:nowrap}
+.sub-btn.active{border-color:var(--gold);background:rgba(212,168,83,.1);color:var(--gold)}
 
-  /* 上传区 */
-  .upload-zone {
-    border: 2px dashed #d0c8bd;
-    border-radius: 14px;
-    padding: 32px 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color .2s, background .2s;
-    position: relative;
-    overflow: hidden;
-  }
-  .upload-zone:hover,
-  .upload-zone.dragover { border-color: #8c7b6b; background: #faf7f3; }
-  .upload-zone.has-image { padding: 10px; }
-  .upload-zone .icon { font-size: 40px; margin-bottom: 8px; transition: opacity .2s; }
-  .upload-zone .hint { font-size: 14px; color: #999; transition: opacity .2s; }
-  .upload-zone input[type="file"] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer;
-  }
-  .preview-img {
-    max-width: 100%; max-height: 260px; border-radius: 10px;
-    object-fit: contain; display: none;
-  }
+/* Panels */
+.panel{display:none;flex-direction:column;gap:10px}
+.panel.show{display:flex}
 
-  /* 表单 */
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 14px; font-weight: 600; color: #555; }
+/* Section label */
+.sec-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:0}
 
-  select {
-    appearance: none;
-    background: #f9f7f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 14px center;
-    padding: 12px 36px 12px 14px;
-    border: 1px solid #ddd; border-radius: 10px;
-    font-size: 15px; color: #333; cursor: pointer; transition: border-color .2s;
-  }
-  select:focus { outline: none; border-color: #8c7b6b; }
+/* Textarea */
+textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:var(--r);background:var(--s1);color:var(--text);font-size:15px;font-family:var(--font);line-height:1.6;resize:vertical;outline:none}
+textarea:focus{border-color:rgba(212,168,83,.3)}
+textarea::placeholder{color:var(--text3);opacity:.55}
+textarea.main-prompt{min-height:24dvh}
+textarea.video-prompt{min-height:12dvh}
+textarea.copy-prompt{min-height:16dvh}
 
-  .slider-row { display: flex; align-items: center; gap: 12px; }
-  .slider-row input[type="range"] {
-    flex: 1; -webkit-appearance: none; height: 6px;
-    border-radius: 3px; background: #e5ddd3; outline: none;
-  }
-  .slider-row input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 22px; height: 22px;
-    border-radius: 50%; background: #8c7b6b; cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,.15);
-  }
-  .slider-row input[type="range"]::-moz-range-thumb {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: #8c7b6b; cursor: pointer; border: none;
-    box-shadow: 0 2px 6px rgba(0,0,0,.15);
-  }
-  .slider-val {
-    min-width: 42px; text-align: center;
-    font-weight: 700; font-size: 16px; color: #8c7b6b;
-  }
+/* Cards / Grid */
+.styles-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px}
+.styles-grid.vrow{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.styles-grid.vrow .style-card{flex:0 0 115px}
+.style-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;overflow:hidden;transition:transform .15s}
+.style-card:hover{transform:translateY(-1px)}
+.style-card.active{border-color:var(--gold)}
+.style-card .thumb{aspect-ratio:3/2;overflow:hidden}
+.style-card .thumb svg{width:100%;height:100%;display:block}
+.style-card .meta{padding:5px 4px;text-align:center}
+.style-card .meta .name{font-size:10px;font-weight:600;color:var(--text)}
 
-  .btn {
-    width: 100%; padding: 14px; border: none; border-radius: 12px;
-    font-size: 17px; font-weight: 700; cursor: pointer;
-    transition: background .2s, opacity .2s;
-    color: #fff; letter-spacing: 1px;
-  }
-  .btn-primary { background: #8c7b6b; }
-  .btn-primary:hover:not(:disabled) { background: #6b5d4f; }
-  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
-  .btn-download { background: #4a7c59; margin-top: 8px; }
-  .btn-download:hover { background: #3a6347; }
+/* Scenario cards */
+.scenario-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:4px}
+.scenario-card{background:var(--s2);border:2px solid var(--border);border-radius:var(--r);padding:12px 10px;cursor:pointer;transition:all .15s;text-align:center}
+.scenario-card:hover{border-color:var(--border2)}
+.scenario-card.active{border-color:var(--gold);background:rgba(212,168,83,.08)}
+.scenario-card .sc-icon{font-size:24px;display:block;margin-bottom:4px}
+.scenario-card .sc-name{font-size:12px;font-weight:600;color:var(--text)}
+.scenario-card .sc-desc{font-size:10px;color:var(--text3);margin-top:2px}
 
-  /* 状态 */
-  .status { text-align: center; font-size: 14px; min-height: 22px; }
-  .status.loading { color: #8c7b6b; }
-  .status.error   { color: #c0392b; }
-  .status.success { color: #4a7c59; }
+/* Intention questions */
+.intention-questions{display:flex;flex-direction:column;gap:8px}
+.intention-questions input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);background:var(--s1);color:var(--text);font-size:14px;font-family:var(--font);outline:none}
+.intention-questions input:focus{border-color:rgba(212,168,83,.3)}
+.intention-questions label{font-size:11px;color:var(--text2);font-weight:500}
 
-  .result { display: none; flex-direction: column; gap: 16px; }
-  .result.show { display: flex; }
-  .result img {
-    width: 100%; border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,.1);
-  }
+/* Upload zone */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--r);padding:20px;text-align:center;cursor:pointer;transition:all .15s;background:var(--s1);position:relative}
+.upload-zone:hover{border-color:var(--gold)}
+.upload-zone.has{padding:10px}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-zone .up-icon{font-size:32px;display:block;margin-bottom:4px}
+.upload-zone .up-hint{font-size:12px;color:var(--text3)}
+.upload-zone .preview{max-width:100%;max-height:150px;border-radius:8px;object-fit:contain;display:none;margin:0 auto}
 
-  .spinner {
-    display: none; width: 28px; height: 28px;
-    border: 3px solid #e5ddd3; border-top-color: #8c7b6b;
-    border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto;
-  }
-  .spinner.show { display: block; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+/* Voice */
+.voice-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.voice-chip{padding:4px 10px;border:1px solid var(--border);border-radius:14px;background:var(--s2);color:var(--text2);font-size:10px;cursor:pointer;font-family:var(--font);transition:all .15s}
+.voice-chip.active{border-color:var(--gold);background:rgba(212,168,83,.1);color:var(--gold);font-weight:600}
+
+/* Options */
+.option-group{display:flex;gap:4px;margin-bottom:4px}
+.option-btn{flex:1;padding:5px 3px;border:1px solid var(--border);border-radius:var(--rs);background:var(--s2);color:var(--text2);font-size:10px;text-align:center;cursor:pointer;font-family:var(--font);transition:all .15s}
+.option-btn.active{border-color:var(--gold);background:rgba(212,168,83,.08);color:var(--gold);font-weight:600}
+
+/* Slider */
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--gl));outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid var(--gold)}
+.slider-val{min-width:30px;text-align:center;font-weight:700;font-size:14px;color:var(--gold)}
+
+/* Buttons */
+.btn{width:100%;padding:14px;border:none;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;min-height:44px;transition:all .15s}
+.btn-primary{background:linear-gradient(135deg,#c9953a,var(--gold));color:#1a1410}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-download{background:transparent;border:1px solid var(--green);color:var(--green);font-size:13px;font-weight:600;padding:10px;margin-top:4px}
+.btn-small{padding:8px 14px;font-size:12px;width:auto;min-height:auto;background:var(--s3);color:var(--text2);border:1px solid var(--border);border-radius:var(--rs)}
+
+/* Status */
+.status-bar{text-align:center;font-size:12px;color:var(--text2);margin-bottom:4px;min-height:20px}
+.spinner{width:15px;height:15px;border:2px solid var(--text3);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status-bar.loading{color:var(--gold)}.status-bar.error{color:var(--red)}.status-bar.success{color:var(--green)}
+
+/* Result */
+.result-box{display:none;flex-direction:column;gap:8px}
+.result-box.show{display:flex}
+.result-box img,.result-box video{width:100%;border-radius:var(--r);border:1px solid var(--border)}
+.copy-result-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.copy-result-box .copy-text{font-size:14px;line-height:1.8;white-space:pre-wrap;color:var(--text);margin-bottom:10px}
+.copy-result-box .copy-meta{font-size:11px;color:var(--text3);margin-bottom:8px}
+.style-tabs-row{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;flex-wrap:wrap}
+.style-tab{flex:0 0 auto;padding:5px 12px;border:1px solid var(--border);border-radius:14px;background:var(--s2);color:var(--text2);font-size:11px;cursor:pointer;font-family:var(--font);transition:all .15s}
+.style-tab.active{border-color:var(--gold);background:rgba(212,168,83,.1);color:var(--gold);font-weight:600}
+.multi-style-editor{display:none}
+.multi-style-editor.show{display:flex;flex-direction:column;gap:8px}
+.multi-style-editor textarea{min-height:80px;font-size:13px}
+
+/* Toast */
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--s2);color:var(--text);border:1px solid var(--border);padding:8px 20px;border-radius:20px;font-size:12px;z-index:999;transition:transform .3s}
+.toast.show{transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
+<div class="app">
+<div class="header"><div class="logo">阿拉丁</div><div class="tagline">AI Creative Studio</div></div>
 
-<div class="card">
-  <h1>🎨 图片风格化插画生成器</h1>
-  <div id="tunnelUrl" style="text-align:center;font-size:12px;color:#8c7b6b;word-break:break-all;min-height:18px;">加载中…</div>
+<!-- Top Tab Bar -->
+<div class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="文">📝 文</button>
+  <button class="tab-btn" data-tab="图">🎨 图</button>
+  <button class="tab-btn" data-tab="视频">🎬 视频</button>
+</div>
 
-  <!-- 上传 -->
-  <div class="upload-zone" id="uploadZone">
-    <div class="icon">🖼️</div>
-    <div class="hint">拖拽图片到此处，或点击上传<br>支持 JPG / PNG</div>
-    <img class="preview-img" id="preview" alt="预览">
-    <input type="file" id="fileInput" accept="image/jpeg,image/png">
+<!-- Sub Tabs (dynamic) -->
+<div class="sub-tabs" id="subTabs"></div>
+
+<!-- ============================================================ -->
+<!-- 文 TAB PANELS -->
+<!-- ============================================================ -->
+
+<!-- 文生文 -->
+<div class="panel show" id="panel-text2text">
+  <div class="sec-label">选择场景</div>
+  <div class="scenario-grid" id="scenarioGrid"></div>
+  <div id="intentionQuestions" class="intention-questions"></div>
+  <div id="freeTextWrap" style="display:none">
+    <textarea id="freeText" class="copy-prompt" placeholder="自由描述你的想法&#10;例：我想写一段关于秋天的文字，要有一种淡淡的忧伤和释怀" maxlength="800"></textarea>
   </div>
+  <div class="sec-label">文案风格</div>
+  <div class="styles-grid" id="copyStylesGrid"></div>
+</div>
 
-  <!-- 风格选择 -->
-  <div class="field">
-    <label for="styleSelect">🎭 插画风格</label>
-    <select id="styleSelect">
-      <option value="">加载中…</option>
-    </select>
+<!-- 图生文 -->
+<div class="panel" id="panel-img2text">
+  <div class="upload-zone" id="img2textUpload">
+    <span class="up-icon">🖼️</span><span class="up-hint">点击上传图片，AI为你解读并生成文案</span>
+    <img class="preview" id="img2textPreview" alt="预览">
+    <input type="file" id="img2textFile" accept="image/jpeg,image/png,image/webp">
   </div>
-
-  <!-- 还原度滑块 -->
-  <div class="field">
-    <label for="strengthSlider">⚖️ 还原度</label>
-    <div class="slider-row">
-      <input type="range" id="strengthSlider" min="0" max="100" value="50">
-      <span class="slider-val" id="strengthVal">50</span>
-    </div>
+  <div class="sec-label">生成目的</div>
+  <div class="option-group" id="img2textPurpose">
+    <div class="option-btn active" data-purpose="描述图片内容">描述图片</div>
+    <div class="option-btn" data-purpose="创作小故事">创作故事</div>
+    <div class="option-btn" data-purpose="产品营销文案">营销文案</div>
+    <div class="option-btn" data-purpose="朋友圈/小红书配文">社交配文</div>
+    <div class="option-btn" data-purpose="诗歌/散文">诗歌散文</div>
   </div>
+  <div class="sec-label">文案风格</div>
+  <div class="styles-grid" id="copyStylesGrid2"></div>
+</div>
 
-  <!-- 生成 -->
-  <button class="btn btn-primary" id="generateBtn">✨ 生成插画</button>
+<!-- 视频生文 -->
+<div class="panel" id="panel-video2text">
+  <div class="upload-zone" id="video2textUpload">
+    <span class="up-icon">🎬</span><span class="up-hint">点击上传视频（支持mp4/mov/avi，最大50MB）</span>
+    <video class="preview" id="video2textPreview" controls style="display:none;max-height:180px" playsinline></video>
+    <input type="file" id="video2textFile" accept="video/mp4,video/quicktime,video/x-msvideo">
+  </div>
+  <div class="sec-label">生成目的</div>
+  <div class="option-group" id="video2textPurpose">
+    <div class="option-btn active" data-purpose="概括视频内容">概括内容</div>
+    <div class="option-btn" data-purpose="感人小故事">感人故事</div>
+    <div class="option-btn" data-purpose="解说词">解说词</div>
+    <div class="option-btn" data-purpose="提炼主题思想">主题提炼</div>
+    <div class="option-btn" data-purpose="心情文字">心情文字</div>
+  </div>
+  <div class="sec-label">文案风格</div>
+  <div class="styles-grid" id="copyStylesGrid3"></div>
+</div>
 
-  <!-- 状态 & 结果 -->
-  <div class="spinner" id="spinner"></div>
-  <div class="status" id="status"></div>
-  <div class="result" id="result">
-    <img id="resultImg" alt="生成结果">
-    <button class="btn btn-download" id="downloadBtn">⬇️ 下载图片</button>
+<!-- ============================================================ -->
+<!-- 图 TAB PANELS -->
+<!-- ============================================================ -->
+
+<!-- 文生图 -->
+<div class="panel" id="panel-text2img">
+  <textarea id="t2iPrompt" class="main-prompt" placeholder="描绘你想象中的画面&#10;例：一只柴犬在樱花树下睡觉，花瓣随风飘落，阳光透过枝叶洒下斑驳光影" maxlength="500"></textarea>
+  <div class="sec-label">风格选择</div>
+  <div class="styles-grid" id="imgStylesGrid"></div>
+  <div class="sec-label">画面比例</div>
+  <div class="option-group" id="t2iAspect">
+    <div class="option-btn" data-ratio="1280*720">16:9</div>
+    <div class="option-btn active" data-ratio="1024*1024">1:1</div>
+    <div class="option-btn" data-ratio="720*1280">9:16</div>
+    <div class="option-btn" data-ratio="1152*864">4:3</div>
+    <div class="option-btn" data-ratio="864*1152">3:4</div>
   </div>
 </div>
 
+<!-- 图生图 -->
+<div class="panel" id="panel-img2img">
+  <div class="upload-zone" id="img2imgUpload">
+    <span class="up-icon">📷</span><span class="up-hint">点击上传参考图片（风格迁移会保留构图）</span>
+    <img class="preview" id="img2imgPreview" alt="预览">
+    <input type="file" id="img2imgFile" accept="image/jpeg,image/png,image/webp">
+  </div>
+  <textarea id="i2iPrompt" class="copy-prompt" placeholder="补充风格描述（可留空）&#10;例：油画风格，温暖色调，笔触厚重" maxlength="300"></textarea>
+  <div class="sec-label">风格选择</div>
+  <div class="styles-grid" id="img2imgStylesGrid"></div>
+  <div class="sec-label">风格强度: <span id="strengthVal">50</span></div>
+  <div class="slider-row">
+    <span style="font-size:10px;color:var(--text3)">保留原图</span>
+    <input type="range" id="strengthSlider" min="10" max="90" value="50">
+    <span style="font-size:10px;color:var(--text3)">风格化</span>
+  </div>
+  <div class="sec-label">画面比例</div>
+  <div class="option-group" id="i2iAspect">
+    <div class="option-btn" data-ratio="1280*720">16:9</div>
+    <div class="option-btn active" data-ratio="1024*1024">1:1</div>
+    <div class="option-btn" data-ratio="720*1280">9:16</div>
+    <div class="option-btn" data-ratio="1152*864">4:3</div>
+    <div class="option-btn" data-ratio="864*1152">3:4</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 视频 TAB PANELS -->
+<!-- ============================================================ -->
+
+<!-- 文生视频 -->
+<div class="panel" id="panel-text2video">
+  <textarea id="t2vPrompt" class="main-prompt" placeholder="描述你想要生成的视频画面&#10;例：一只柴犬在樱花树下睡觉，花瓣随风飘落，电影质感，缓慢运镜" maxlength="500"></textarea>
+  <div class="sec-label">风格选择</div>
+  <div class="styles-grid vrow" id="vidStylesGrid"></div>
+  <div class="sec-label">配音旁白（可选）</div>
+  <textarea id="t2vVoiceScript" class="video-prompt" placeholder="输入旁白文字，AI将为视频配音。留空则生成纯画面视频"></textarea>
+  <div class="sec-label">配音风格</div>
+  <div class="voice-row" id="t2vVoiceRow"></div>
+  <div class="sec-label">视频时长</div>
+  <div class="option-group" id="t2vDur">
+    <div class="option-btn active" data-dur="5">5s</div>
+    <div class="option-btn" data-dur="10">10s</div>
+    <div class="option-btn" data-dur="15">15s</div>
+    <div class="option-btn" data-dur="20">20s</div>
+  </div>
+  <div class="sec-label">画面比例</div>
+  <div class="option-group" id="t2vAspect">
+    <div class="option-btn" data-va="16:9">16:9</div>
+    <div class="option-btn active" data-va="9:16">9:16</div>
+    <div class="option-btn" data-va="4:3">4:3</div>
+    <div class="option-btn" data-va="3:4">3:4</div>
+  </div>
+</div>
+
+<!-- 图生视频 -->
+<div class="panel" id="panel-img2video">
+  <textarea id="i2vPrompt" class="video-prompt" placeholder="描述你想要的画面&#10;例：一只柴犬在樱花树下睡觉，花瓣飘落，阳光温暖" maxlength="500"></textarea>
+  <div class="sec-label">风格选择</div>
+  <div class="styles-grid" id="i2vStylesGrid"></div>
+  <div class="sec-label">配音旁白（必填）</div>
+  <textarea id="i2vVoiceScript" class="video-prompt" placeholder="输入旁白文字，AI会先生成图片，再配音合成视频"></textarea>
+  <div class="sec-label">配音风格</div>
+  <div class="voice-row" id="i2vVoiceRow"></div>
+  <div class="sec-label">画面比例</div>
+  <div class="option-group" id="i2vAspect">
+    <div class="option-btn" data-va="16:9">16:9</div>
+    <div class="option-btn active" data-va="9:16">9:16</div>
+    <div class="option-btn" data-va="4:3">4:3</div>
+    <div class="option-btn" data-va="3:4">3:4</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Common -->
+<!-- ============================================================ -->
+<button class="btn btn-primary" id="genBtn"><span id="btnIcon">✦</span><span id="btnText">开始创作</span></button>
+<div class="status-bar" id="statusBar"></div>
+<div class="result-box" id="resultBox">
+  <video id="resultVideo" controls style="display:none" playsinline></video>
+  <img id="resultImg" alt="作品">
+  <div class="copy-result-box" id="copyResult" style="display:none">
+    <div class="copy-meta" id="copyMeta"></div>
+    <div class="style-tabs-row" id="styleTabs"></div>
+    <div class="copy-text" id="copyText"></div>
+    <div class="multi-style-editor" id="multiStyleEditor"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn-small" id="btnCopy">📋 复制文案</button>
+      <button class="btn-small" id="btnMultiStyle">✨ 生成更多风格</button>
+      <button class="btn-small" id="btnEditToggle">✏️ 编辑</button>
+    </div>
+  </div>
+  <button class="btn btn-download" id="downloadBtn">⬇ 保存作品</button>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
-const uploadZone   = document.getElementById('uploadZone');
-const fileInput    = document.getElementById('fileInput');
-const preview      = document.getElementById('preview');
-const styleSelect  = document.getElementById('styleSelect');
-const strengthSlider = document.getElementById('strengthSlider');
-const strengthVal  = document.getElementById('strengthVal');
-const generateBtn  = document.getElementById('generateBtn');
-const spinner      = document.getElementById('spinner');
-const statusEl     = document.getElementById('status');
-const resultDiv    = document.getElementById('result');
-const resultImg    = document.getElementById('resultImg');
-const downloadBtn  = document.getElementById('downloadBtn');
-const tunnelUrl    = document.getElementById('tunnelUrl');
+// ============================================================
+// State
+// ============================================================
+const $=id=>document.getElementById(id);
+let tab='文',sub='text2text';
+// 文 state
+let copyScenario='营销推广',copyStyle='professional',copyFile=null,copyPurpose='描述图片内容';
+let copyVFile=null,copyVPurpose='概括视频内容';
+let copyAnswers={};
+// 图 state
+let imgStyle=null,imgAspect='1024*1024',imgFile=null,imgStrength=50;
+let i2iStyle=null,i2iAspect='1024*1024',i2iFile=null;
+// 视频 state
+let vidStyle=null,vidAspect='9:16',vidDuration=5,vidVoice='vn_yunyang';
+let i2vStyle=null,i2vAspect='9:16',i2vVoice='vn_yunyang';
+// Task polling
+let taskTimer=null,currentTaskId=null;
+let copyResultText='',multiStyleData=null,currentStyleTab=0,editingCopy=false;
 
-// ---- 加载当前公网链接 ----
-async function loadTunnelUrl() {
-  try {
-    const resp = await fetch('/url');
-    const data = await resp.json();
-    if (data.url) {
-      tunnelUrl.innerHTML = '🔗 <b>' + data.url + '</b>';
-    } else {
-      tunnelUrl.textContent = '隧道重连中…';
-      setTimeout(loadTunnelUrl, 5000);
-    }
-  } catch {
-    tunnelUrl.textContent = '';
-  }
+// ============================================================
+// Intention Templates
+// ============================================================
+const SCENARIOS=[
+  {id:'营销推广',icon:'📢',desc:'广告/社媒/品牌',questions:[
+    {label:'🎯 目标受众',placeholder:'如：25-35岁职场女性'},
+    {label:'📢 推广渠道',placeholder:'如：抖音 / 公众号 / 线下海报'},
+    {label:'💡 核心卖点',placeholder:'用一句话说清你的产品或服务'},
+    {label:'🎨 品牌调性',placeholder:'如：高端 / 亲民 / 科技感 / 文艺'},
+  ]},
+  {id:'个人表达',icon:'💭',desc:'情感/态度/记录',questions:[
+    {label:'💭 情感态度',placeholder:'你想表达什么情感或态度？'},
+    {label:'👥 写给谁看',placeholder:'朋友 / 公众 / 自己 / 特定的人'},
+    {label:'📏 文章长度',placeholder:'短句 / 段落 / 长文'},
+    {label:'🎭 氛围',placeholder:'温暖 / 激昂 / 冷静 / 幽默 / 伤感'},
+  ]},
+  {id:'故事创作',icon:'📖',desc:'小说/短篇/叙事',questions:[
+    {label:'🌍 发生场景',placeholder:'故事发生在什么时间地点？'},
+    {label:'👤 主角特点',placeholder:'主角是谁？有什么性格特点？'},
+    {label:'⚡ 核心冲突',placeholder:'故事的关键转折或冲突是什么？'},
+    {label:'🏁 期望结局',placeholder:'希望故事怎么收尾？'},
+  ]},
+  {id:'产品描述',icon:'📦',desc:'电商/详情/介绍',questions:[
+    {label:'📦 产品信息',placeholder:'产品名称和类别是什么？'},
+    {label:'✨ 核心特点',placeholder:'最突出的3个功能或特点？'},
+    {label:'💎 差异化',placeholder:'跟竞品最大的不同是什么？'},
+    {label:'👤 目标用户',placeholder:'典型用户是谁？解决了什么痛点？'},
+  ]},
+  {id:'自由发挥',icon:'✏️',desc:'随心所欲',questions:[]},
+];
+
+// ============================================================
+// SVG Art placeholders (reuse existing)
+// ============================================================
+const ART=['<svg viewBox="0 0 120 80"><defs><linearGradient id="a"><stop offset="0" stop-color="#4a8bc2"/><stop offset=".6" stop-color="#8cc0e8"/><stop offset=".6" stop-color="#5a9e5f"/><stop offset="1" stop-color="#3a6e3f"/></linearGradient></defs><rect width="120" height="80" fill="url(#a)"/><circle cx="100" cy="12" r="8" fill="#ffe580" opacity=".8"/></svg>','<svg viewBox="0 0 120 80"><defs><radialGradient id="b" cx=".5" cy=".3"><stop offset="0" stop-color="#2a1420"/><stop offset="1" stop-color="#0a0a18"/></radialGradient></defs><rect width="120" height="80" fill="url(#b)"/><ellipse cx="60" cy="24" rx="20" ry="25" fill="#c88840" opacity=".12"/></svg>','<svg viewBox="0 0 120 80"><defs><linearGradient id="c"><stop offset="0" stop-color="#a8d8f0"/><stop offset="1" stop-color="#d8f0f8"/></linearGradient></defs><rect width="120" height="80" fill="url(#c)"/><ellipse cx="30" cy="10" rx="14" ry="7" fill="#fff" opacity=".7"/></svg>','<svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#f5ece8"/><circle cx="35" cy="28" r="14" fill="#e0b0b8" opacity=".5"/></svg>','<svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#faf8f4"/><ellipse cx="55" cy="26" rx="12" ry="14" fill="none" stroke="#666" stroke-width="1.2" stroke-dasharray="3,2"/></svg>','<svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#faf8f5"/><rect x="6" y="12" width="30" height="52" rx="2" fill="#ff6b6b"/><rect x="42" y="28" width="30" height="36" rx="2" fill="#ffd93d"/></svg>','<svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#e8e0d4"/><polygon points="0,68 25,42 40,58 55,35 70,52 90,28 110,46 130,32 130,80 0,80" fill="#1a1210" opacity=".4"/></svg>','<svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#fefef8"/><ellipse cx="40" cy="22" rx="10" ry="12" fill="none" stroke="#222" stroke-width="1.5"/><line x1="40" y1="34" x2="40" y2="58" stroke="#222" stroke-width="1.5"/></svg>','<svg viewBox="0 0 120 80"><defs><radialGradient id="d" cx=".35" cy=".3"><stop offset="0" stop-color="#f0c8c8"/><stop offset=".4" stop-color="#e07070"/><stop offset="1" stop-color="#8a2020"/></radialGradient></defs><rect width="120" height="80" fill="#6090c0"/><circle cx="55" cy="38" r="20" fill="url(#d)"/></svg>','<svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#060618"/><rect x="5" y="28" width="16" height="52" fill="#101028"/><rect x="48" y="8" width="18" height="72" fill="#141430"/></svg>'];
+const T0='<svg viewBox="0 0 120 80"><rect width="120" height="80" fill="none" stroke="var(--text3)" stroke-width=".5" rx="4"/><text x="60" y="44" text-anchor="middle" fill="var(--text3)" font-size="10">loading</text></svg>';
+
+// ============================================================
+// Toast
+// ============================================================
+let tt;function toast(m){clearTimeout(tt);$('toast').textContent=m;$('toast').classList.add('show');tt=setTimeout(()=>$('toast').classList.remove('show'),2500)}
+
+// ============================================================
+// UI Rendering
+// ============================================================
+function renderScenarios(){
+  const g=$('scenarioGrid');
+  g.innerHTML=SCENARIOS.map(s=>`<div class="scenario-card${s.id===copyScenario?' active':''}" data-scenario="${s.id}">
+    <span class="sc-icon">${s.icon}</span>
+    <span class="sc-name">${s.id}</span>
+    <span class="sc-desc">${s.desc}</span>
+  </div>`).join('');
 }
-loadTunnelUrl();
 
-let uploadedFile = null;
+function renderIntentionQuestions(){
+  const sc=SCENARIOS.find(s=>s.id===copyScenario);
+  const wrap=$('intentionQuestions');
+  const freeWrap=$('freeTextWrap');
+  if(!sc||sc.id==='自由发挥'){
+    wrap.innerHTML='';freeWrap.style.display='block';return;
+  }
+  freeWrap.style.display='none';
+  let html='';
+  sc.questions.forEach((q,i)=>{
+    const val=copyAnswers[q.label]||'';
+    html+=`<label>${q.label}</label><input type="text" placeholder="${q.placeholder}" value="${escapeHtml(val)}" data-qkey="${q.label}">`;
+  });
+  wrap.innerHTML=html;
+}
 
-// ---- 加载风格列表 ----
-async function loadStyles() {
-  try {
-    const resp = await fetch('/styles');
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    styleSelect.innerHTML = '';
-    if (!data.styles || data.styles.length === 0) {
-      styleSelect.innerHTML = '<option value="">无可用风格</option>';
-      return;
-    }
-    data.styles.forEach((s, i) => {
-      const opt = document.createElement('option');
-      opt.value = s.id;
-      opt.textContent = `${s.name} — ${s.description}`;
-      if (i === 0) opt.selected = true;
-      styleSelect.appendChild(opt);
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+async function loadStyles(mode,gridId){
+  try{
+    const r=await fetch('/styles?mode='+mode);const d=await r.json();
+    const grid=$(gridId);if(!grid)return;
+    grid.innerHTML='';
+    const isVideo=mode==='video';
+    grid.className='styles-grid'+(isVideo?' vrow':'');
+    d.styles.forEach((x,i)=>{
+      const c=document.createElement('div');c.className='style-card';
+      if(mode==='copy'){
+        c.innerHTML='<div class="meta"><span class="name" style="font-size:13px">'+x.icon+' '+x.name+'</span></div>';
+      }else{
+        c.innerHTML='<div class="thumb">'+((ART[i%10])||T0)+'</div><div class="meta"><span class="name">'+x.name+'</span></div>';
+      }
+      c.onclick=()=>{
+        document.querySelectorAll('#'+gridId+' .style-card').forEach(v=>v.classList.remove('active'));
+        c.classList.add('active');
+        if(mode==='copy'){copyStyle=x.id}
+        else if(gridId==='img2imgStylesGrid'){i2iStyle=x.id}
+        else if(gridId==='i2vStylesGrid'){i2vStyle=x.id}
+        else if(mode==='video'){vidStyle=x.id}
+        else{imgStyle=x.id}
+      };
+      if(i===0){c.classList.add('active');
+        if(mode==='copy')copyStyle=x.id;
+        else if(gridId==='img2imgStylesGrid')i2iStyle=x.id;
+        else if(gridId==='i2vStylesGrid')i2vStyle=x.id;
+        else if(mode==='video')vidStyle=x.id;
+        else imgStyle=x.id;
+      }
+      grid.appendChild(c);
     });
-  } catch (err) {
-    styleSelect.innerHTML = '<option value="">加载失败</option>';
-    setStatus('加载风格失败，请刷新重试', 'error');
-  }
+  }catch(e){if(gridId)$(gridId).innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text3);padding:20px;font-size:12px">加载失败</div>'}
 }
-loadStyles();
 
-// ---- 文件上传 ----
-fileInput.addEventListener('change', handleFile);
-uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
-uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-uploadZone.addEventListener('drop', e => {
-  e.preventDefault();
-  uploadZone.classList.remove('dragover');
-  const files = e.dataTransfer.files;
-  if (files.length > 0) { fileInput.files = files; handleFile(); }
-});
+async function loadVoices(rowId){
+  try{
+    const r=await fetch('/styles?mode=voice');const d=await r.json();
+    const row=$(rowId);if(!row)return;row.innerHTML='';
+    d.styles.forEach(v=>{
+      const c=document.createElement('div');c.className='voice-chip';c.textContent=v.name+' · '+v.desc;
+      c.onclick=()=>{
+        row.querySelectorAll('.voice-chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');
+        if(rowId==='t2vVoiceRow')vidVoice=v.id;else i2vVoice=v.id;
+      };
+      if((rowId==='t2vVoiceRow'&&v.id===vidVoice)||(rowId==='i2vVoiceRow'&&v.id===i2vVoice))c.classList.add('active');
+      row.appendChild(c);
+    });
+  }catch(e){}
+}
 
-function handleFile() {
-  const file = fileInput.files[0];
-  if (!file) return;
-  if (!['image/jpeg', 'image/png'].includes(file.type)) {
-    setStatus('仅支持 JPG / PNG 格式', 'error');
-    fileInput.value = '';
-    return;
-  }
-  uploadedFile = file;
-  uploadZone.classList.add('has-image');
-  const reader = new FileReader();
-  reader.onload = e => {
-    preview.src = e.target.result;
-    preview.style.display = 'block';
-    uploadZone.querySelector('.icon').style.display = 'none';
-    uploadZone.querySelector('.hint').style.display = 'none';
+// ============================================================
+// Tab & Sub-tab switching
+// ============================================================
+const subMap={
+  '文':[{id:'text2text',label:'📝 文生文'},{id:'img2text',label:'🖼️ 图生文'},{id:'video2text',label:'🎬 视频生文'}],
+  '图':[{id:'text2img',label:'✍️ 文生图'},{id:'img2img',label:'📷 图生图'}],
+  '视频':[{id:'text2video',label:'✍️ 文生视频'},{id:'img2video',label:'🖼️ 图生视频'}],
+};
+const defaultSub={文:'text2text',图:'text2img',视频:'text2video'};
+
+function switchTab(t){
+  tab=t;sub=defaultSub[t];
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  renderSubTabs();
+  switchPanel();
+}
+
+function switchSub(s){
+  sub=s;
+  document.querySelectorAll('.sub-btn').forEach(b=>b.classList.toggle('active',b.dataset.sub===s));
+  switchPanel();
+}
+
+function renderSubTabs(){
+  const items=subMap[tab]||[];
+  $('subTabs').innerHTML=items.map(s=>`<button class="sub-btn${s.id===sub?' active':''}" data-sub="${s.id}">${s.label}</button>`).join('');
+}
+
+function switchPanel(){
+  // Hide all panels
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  const panelId='panel-'+sub;
+  const panel=$(panelId);if(panel)panel.classList.add('show');
+
+  // Update button text
+  const labels={
+    text2text:'生成文案',img2text:'分析图片生成文案',video2text:'分析视频生成文案',
+    text2img:'生成图片',img2img:'风格迁移生成图片',
+    text2video:'生成视频',img2video:'生成配音视频'
   };
-  reader.readAsDataURL(file);
-  resetResult();
+  $('btnText').textContent=labels[sub]||'开始创作';
+
+  // Reset result
+  $('resultBox').classList.remove('show');
+
+  // Update textarea for text2img
+  if(sub==='text2img'){
+    $('t2iPrompt').className='main-prompt';
+  }
 }
 
-// ---- 滑块 ----
-strengthSlider.addEventListener('input', () => { strengthVal.textContent = strengthSlider.value; });
+// ============================================================
+// Event: Tab bar
+// ============================================================
+$('tabBar').addEventListener('click',e=>{
+  const b=e.target.closest('.tab-btn');if(!b)return;
+  switchTab(b.dataset.tab);
+});
 
-// ---- 生成 ----
-generateBtn.addEventListener('click', async () => {
-  if (!uploadedFile) { setStatus('请先上传一张图片', 'error'); return; }
-  const styleId = styleSelect.value;
-  if (!styleId) { setStatus('请选择一个风格', 'error'); return; }
+// ============================================================
+// Event: Sub tabs
+// ============================================================
+$('subTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.sub-btn');if(!b)return;
+  switchSub(b.dataset.sub);
+});
 
-  generateBtn.disabled = true;
-  spinner.classList.add('show');
-  setStatus('AI 正在生成插画中，请稍候…', 'loading');
-  resetResult();
+// ============================================================
+// Event: Scenarios
+// ============================================================
+$('scenarioGrid').addEventListener('click',e=>{
+  const c=e.target.closest('.scenario-card');if(!c)return;
+  copyScenario=c.dataset.scenario;copyAnswers={};
+  renderScenarios();renderIntentionQuestions();
+  $('resultBox').classList.remove('show');
+});
 
-  try {
-    const form = new FormData();
-    form.append('file', uploadedFile);
-    form.append('style_id', styleId);
-    form.append('strength', strengthSlider.value);
-
-    // 2 分钟超时（SDXL 冷启动约 30-60s）
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 120000);
-    const resp = await fetch('/generate', { method: 'POST', body: form, signal: controller.signal })
-      .finally(() => clearTimeout(timeoutId));
-    if (!resp.ok) {
-      const errData = await resp.json().catch(() => null);
-      throw new Error(errData?.detail || `服务器错误 (${resp.status})`);
-    }
-
-    const blob = await resp.blob();
-    const url = URL.createObjectURL(blob);
-    if (resultImg.src && resultImg.src.startsWith('blob:')) URL.revokeObjectURL(resultImg.src);
-
-    resultImg.src = url;
-    resultDiv.classList.add('show');
-    setStatus('✅ 生成成功！', 'success');
-
-    downloadBtn.onclick = () => {
-      const a = document.createElement('a');
-      a.href = url; a.download = `styled_${styleId}.jpg`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    };
-  } catch (err) {
-    if (err.name === 'AbortError') {
-      setStatus('❌ 生成超时（超过 2 分钟），请重试', 'error');
-    } else {
-      setStatus(`❌ ${err.message}`, 'error');
-    }
-  } finally {
-    generateBtn.disabled = false;
-    spinner.classList.remove('show');
+// ============================================================
+// Event: Intention questions input
+// ============================================================
+$('intentionQuestions').addEventListener('input',e=>{
+  if(e.target.tagName==='INPUT'){
+    copyAnswers[e.target.dataset.qkey]=e.target.value;
   }
 });
 
-function setStatus(msg, type) { statusEl.textContent = msg; statusEl.className = 'status ' + type; }
-function resetResult() {
-  resultDiv.classList.remove('show');
-  if (resultImg.src && resultImg.src.startsWith('blob:')) URL.revokeObjectURL(resultImg.src);
-  resultImg.src = '';
+// ============================================================
+// Event: File uploads
+// ============================================================
+function setupUpload(zoneId,inputId,previewId,isVideo){
+  const zone=$(zoneId),input=$(inputId),preview=$(previewId);
+  if(!zone||!input)return;
+  zone.addEventListener('click',e=>{if(e.target!==input)input.click()});
+  input.addEventListener('change',()=>{
+    const f=input.files[0];if(!f)return;
+    if(inputId==='img2textFile')copyFile=f;
+    else if(inputId==='video2textFile')copyVFile=f;
+    else if(inputId==='img2imgFile')i2iFile=f;
+    else if(inputId.startsWith('i2v'))imgFile=f;
+    zone.classList.add('has');
+    if(preview){
+      const url=URL.createObjectURL(f);
+      if(isVideo&&preview.tagName==='VIDEO'){preview.src=url;preview.style.display='block'}
+      else if(preview.tagName==='IMG'){preview.src=url;preview.style.display='block'}
+      zone.querySelector('.up-icon')&&(zone.querySelector('.up-icon').style.display='none');
+      zone.querySelector('.up-hint')&&(zone.querySelector('.up-hint').style.display='none');
+    }
+    $('resultBox').classList.remove('show');
+  });
 }
+setupUpload('img2textUpload','img2textFile','img2textPreview',false);
+setupUpload('video2textUpload','video2textFile','video2textPreview',true);
+setupUpload('img2imgUpload','img2imgFile','img2imgPreview',false);
+
+// ============================================================
+// Event: Purpose selectors
+// ============================================================
+function setupPurpose(groupId){
+  const g=$(groupId);if(!g)return;
+  g.addEventListener('click',e=>{
+    const b=e.target.closest('.option-btn');if(!b)return;
+    g.querySelectorAll('.option-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    if(groupId==='img2textPurpose')copyPurpose=b.dataset.purpose;
+    else copyVPurpose=b.dataset.purpose;
+    $('resultBox').classList.remove('show');
+  });
+}
+setupPurpose('img2textPurpose');
+setupPurpose('video2textPurpose');
+
+// ============================================================
+// Event: Option groups (aspect, duration)
+// ============================================================
+function setupOptionGroup(groupId,callback){
+  const g=$(groupId);if(!g)return;
+  g.addEventListener('click',e=>{
+    const b=e.target.closest('.option-btn');if(!b)return;
+    g.querySelectorAll('.option-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');callback(b);
+  });
+}
+setupOptionGroup('t2iAspect',b=>{imgAspect=b.dataset.ratio});
+setupOptionGroup('i2iAspect',b=>{i2iAspect=b.dataset.ratio});
+setupOptionGroup('t2vAspect',b=>{vidAspect=b.dataset.va});
+setupOptionGroup('i2vAspect',b=>{i2vAspect=b.dataset.va});
+setupOptionGroup('t2vDur',b=>{vidDuration=parseInt(b.dataset.dur)});
+
+// ============================================================
+// Event: Strength slider
+// ============================================================
+$('strengthSlider').addEventListener('input',()=>{
+  imgStrength=parseInt($('strengthSlider').value);
+  $('strengthVal').textContent=imgStrength;
+});
+
+// ============================================================
+// Event: Generate button
+// ============================================================
+$('genBtn').addEventListener('click',async()=>{
+  $('resultBox').classList.remove('show');
+  $('resultImg').style.display='none';$('resultVideo').style.display='none';
+  $('copyResult').style.display='none';
+
+  const isCopyTab=tab==='文';
+  let formData,url;
+
+  if(isCopyTab){
+    // ---- 文 tab ----
+    url='/generate-copy';
+    formData=new FormData();
+    formData.append('mode',sub);
+    formData.append('style_id',copyStyle);
+
+    if(sub==='text2text'){
+      if(copyScenario==='自由发挥'){
+        const ft=$('freeText').value.trim();
+        if(ft.length<2){toast('请输入至少 2 个字描述你的想法');return}
+        formData.append('free_text',ft);
+      }else{
+        formData.append('scenario',copyScenario);
+        formData.append('answers_json',JSON.stringify(copyAnswers));
+        // Check all answered
+        const sc=SCENARIOS.find(s=>s.id===copyScenario);
+        if(sc){for(const q of sc.questions){if(!(copyAnswers[q.label]||'').trim()){toast('请回答所有引导问题，以便生成更精准的文案');return}}}
+      }
+    }else if(sub==='img2text'){
+      if(!copyFile){toast('请上传一张图片');return}
+      formData.append('file',copyFile);
+      formData.append('purpose',copyPurpose);
+    }else if(sub==='video2text'){
+      if(!copyVFile){toast('请上传一个视频文件');return}
+      formData.append('file',copyVFile);
+      formData.append('purpose',copyVPurpose);
+    }
+  }else{
+    // ---- 图/视频 tab ----
+    url='/generate';
+    formData=new FormData();
+    let mode='text';
+
+    if(sub==='text2img'){
+      const t=$('t2iPrompt').value.trim();if(t.length<2){toast('请输入至少 2 个字');return}
+      if(!imgStyle){toast('请选择一个风格');return}
+      formData.append('prompt',t);formData.append('style_id',imgStyle);
+      formData.append('mode','text');formData.append('aspect',imgAspect);
+    }else if(sub==='img2img'){
+      if(!i2iFile){toast('请上传一张参考图片');return}
+      if(!i2iStyle){toast('请选择一个风格');return}
+      const t=$('i2iPrompt').value.trim()||'artistic stylization';
+      formData.append('prompt',t);formData.append('style_id',i2iStyle);
+      formData.append('mode','img2img');formData.append('aspect',i2iAspect);
+      formData.append('file',i2iFile);formData.append('strength',imgStrength.toString());
+    }else if(sub==='text2video'){
+      const t=$('t2vPrompt').value.trim();if(t.length<2){toast('请输入至少 2 个字');return}
+      if(!vidStyle){toast('请选择一个风格');return}
+      formData.append('prompt',t);formData.append('style_id',vidStyle);
+      formData.append('mode','video');formData.append('aspect',vidAspect);
+      formData.append('video_duration',vidDuration.toString());
+      formData.append('voice_id',vidVoice);
+      const vs=$('t2vVoiceScript').value.trim();if(vs)formData.append('voice_script',vs);
+    }else if(sub==='img2video'){
+      const t=$('i2vPrompt').value.trim();if(t.length<2){toast('请输入至少 2 个字');return}
+      const vs=$('i2vVoiceScript').value.trim();if(vs.length<2){toast('图文配音需要填写旁白文字');return}
+      if(!i2vStyle){toast('请选择一个风格');return}
+      formData.append('prompt',t);formData.append('style_id',i2vStyle);
+      formData.append('mode','ivoice');formData.append('aspect',i2vAspect);
+      formData.append('voice_id',i2vVoice);formData.append('voice_script',vs);
+    }
+  }
+
+  // Submit
+  $('genBtn').disabled=true;$('btnIcon').textContent='⏳';$('btnText').textContent='创作中…';
+  startTimer();
+
+  try{
+    const r=await fetch(url,{method:'POST',body:formData});
+    if(!r.ok){const e=await r.json().catch(()=>null);throw new Error(e?.detail||'请求失败 ('+r.status+')')}
+    const d=await r.json();
+    currentTaskId=d.task_id;
+    await pollTask(currentTaskId,isCopyTab);
+  }catch(e){
+    stopTimer();$('statusBar').className='status-bar error';$('statusBar').textContent='✕ '+(e.message||'网络异常');
+  }finally{
+    $('genBtn').disabled=false;$('btnIcon').textContent='✦';
+    const labels={text2text:'生成文案',img2text:'分析图片生成文案',video2text:'分析视频生成文案',text2img:'生成图片',img2img:'风格迁移生成图片',text2video:'生成视频',img2video:'生成配音视频'};
+    $('btnText').textContent=labels[sub]||'开始创作';
+  }
+});
+
+// ============================================================
+// Polling
+// ============================================================
+async function pollTask(tid,isCopy){
+  for(let i=0;i<90;i++){
+    await new Promise(r=>setTimeout(r,2000));
+    try{
+      const r=await fetch('/status/'+tid);
+      if(isCopy){
+        const d=await r.json().catch(()=>null);
+        if(d?.status==='done'){
+          stopTimer();$('statusBar').className='status-bar success';$('statusBar').textContent='✦ 文案生成完成';
+          if(d.multi_text){displayMultiStyleResult(d.multi_text)}
+          else{displayCopyResult(d.text,d.style);copyResultText=d.text}
+          return;
+        }
+        if(d?.status==='failed')throw new Error(d.error||'生成失败');
+      }else{
+        if(r.headers.get('X-Task-Status')==='done'){
+          const blob=await r.blob();const u=URL.createObjectURL(blob);
+          const dl=r.headers.get('X-Download-Url')||'';
+          const iv=r.headers.get('X-Media-Type')==='video';
+          if(iv){$('resultVideo').src=u;$('resultVideo').style.display='block';$('resultImg').style.display='none'}
+          else{$('resultImg').src=u;$('resultImg').style.display='block';$('resultVideo').style.display='none'}
+          $('copyResult').style.display='none';
+          $('resultBox').classList.add('show');
+          stopTimer();$('statusBar').className='status-bar success';$('statusBar').textContent='✦ 创作完成';
+          $('downloadBtn').onclick=()=>{if(dl){window.open(dl,'_blank')}else{const a=document.createElement('a');a.href=u;a.download='aladdin.'+(iv?'mp4':'jpg');document.body.appendChild(a);a.click();document.body.removeChild(a)}};
+          $('resultBox').scrollIntoView({behavior:'smooth',block:'center'});
+          return;
+        }
+      }
+      const s2=await r.json().catch(()=>null);
+      if(s2?.status==='failed')throw new Error(s2.error||'生成失败');
+    }catch(e){if(e.message&&!e.message.includes('Unexpected')){stopTimer();$('statusBar').className='status-bar error';$('statusBar').textContent='✕ '+e.message;return}}
+  }
+  throw new Error('超时（3分钟），请重试');
+}
+
+// ============================================================
+// Timer
+// ============================================================
+let ti=null;
+function startTimer(){let s=0;function t(){s++;let m=s<=6?'正在创作…':s<=14?'渲染细节…':s<=25?'精雕细琢…':'即将完成…';$('statusBar').innerHTML='<div class="spinner"></div>'+m+' <span style="color:var(--text3);font-size:10px">'+s+'s</span>'}$('statusBar').className='status-bar loading';t();ti=setInterval(t,1000)}
+function stopTimer(){clearInterval(ti);ti=null}
+
+// ============================================================
+// Copy result display
+// ============================================================
+function displayCopyResult(text,styleId){
+  $('resultImg').style.display='none';$('resultVideo').style.display='none';
+  $('copyResult').style.display='block';
+  $('copyMeta').textContent='风格: '+(COPY_STYLE_NAMES[styleId]||styleId);
+  $('copyText').textContent=text;$('copyText').style.display='block';
+  $('multiStyleEditor').classList.remove('show');$('multiStyleEditor').innerHTML='';
+  multiStyleData=null;editingCopy=false;
+  $('btnEditToggle').textContent='✏️ 编辑';
+  $('resultBox').classList.add('show');
+  $('downloadBtn').style.display='none';
+  $('styleTabs').innerHTML='';
+  $('resultBox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function displayMultiStyleResult(data){
+  $('resultImg').style.display='none';$('resultVideo').style.display='none';
+  $('copyResult').style.display='block';
+  multiStyleData=data;
+  const names=Object.keys(data);
+  if(names.length>0){copyResultText=data[names[0]]}
+  $('copyMeta').textContent='多风格变体 — 点击下方标签切换';
+  $('copyText').style.display='none';
+  // Render style tabs
+  let tabsHtml='';
+  names.forEach((name,i)=>{
+    tabsHtml+=`<button class="style-tab${i===currentStyleTab?' active':''}" data-idx="${i}">${name}</button>`;
+  });
+  $('styleTabs').innerHTML=tabsHtml;
+  // Show current
+  showMultiStyleTab(currentStyleTab);
+  $('resultBox').classList.add('show');
+  $('downloadBtn').style.display='none';
+  $('resultBox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function showMultiStyleTab(idx){
+  if(!multiStyleData)return;
+  const names=Object.keys(multiStyleData);
+  if(idx>=names.length)idx=0;
+  currentStyleTab=idx;
+  const name=names[idx];
+  $('copyText').textContent=multiStyleData[name];$('copyText').style.display='block';
+  $('copyMeta').textContent='风格: '+name;
+  document.querySelectorAll('#styleTabs .style-tab').forEach((b,i)=>b.classList.toggle('active',i===idx));
+}
+
+$('styleTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.style-tab');if(!b)return;
+  showMultiStyleTab(parseInt(b.dataset.idx));
+});
+
+// ============================================================
+// Copy action buttons
+// ============================================================
+$('btnCopy').addEventListener('click',()=>{
+  const text=(multiStyleData?Object.values(multiStyleData)[currentStyleTab]:copyResultText)||'';
+  if(text){
+    navigator.clipboard.writeText(text).then(()=>toast('已复制到剪贴板!')).catch(()=>toast('复制失败，请手动选择文字'));
+  }
+});
+
+$('btnEditToggle').addEventListener('click',()=>{
+  editingCopy=!editingCopy;
+  $('btnEditToggle').textContent=editingCopy?'✅ 完成编辑':'✏️ 编辑';
+  if(editingCopy){
+    const text=(multiStyleData?Object.values(multiStyleData)[currentStyleTab]:copyResultText)||'';
+    $('multiStyleEditor').innerHTML='<textarea id="editTextarea" style="min-height:200px">'+escapeHtml(text)+'</textarea>';
+    $('multiStyleEditor').classList.add('show');
+    $('copyText').style.display='none';
+  }else{
+    const et=$('editTextarea');if(et){
+      const newText=et.value;
+      if(multiStyleData){const names=Object.keys(multiStyleData);multiStyleData[names[currentStyleTab]]=newText;$('copyText').textContent=newText}
+      else{copyResultText=newText;$('copyText').textContent=newText}
+    }
+    $('multiStyleEditor').classList.remove('show');
+    $('copyText').style.display='block';
+  }
+});
+
+$('btnMultiStyle').addEventListener('click',async()=>{
+  const baseText=(multiStyleData?Object.values(multiStyleData)[currentStyleTab]:copyResultText)||'';
+  if(baseText.length<10){toast('文案太短，请先生成一版完整文案');return}
+  $('btnMultiStyle').disabled=true;$('btnMultiStyle').textContent='⏳ 生成中…';
+  try{
+    const fd=new FormData();fd.append('mode','multi_style');fd.append('free_text',baseText);
+    const r=await fetch('/generate-copy',{method:'POST',body:fd});
+    const d=await r.json();
+    // Poll
+    for(let i=0;i<30;i++){
+      await new Promise(r=>setTimeout(r,1500));
+      const s=await fetch('/status/'+d.task_id);const j=await s.json().catch(()=>null);
+      if(j?.status==='done'&&j.multi_text){displayMultiStyleResult(j.multi_text);break}
+      if(j?.status==='failed'){toast('生成失败: '+(j.error||''));break}
+    }
+  }catch(e){toast('请求失败: '+e.message)}
+  finally{$('btnMultiStyle').disabled=false;$('btnMultiStyle').textContent='✨ 生成更多风格'}
+});
+
+let COPY_STYLE_NAMES={};
+async function loadCopyStyles(){
+  try{const r=await fetch('/styles?mode=copy');const d=await r.json();d.styles.forEach(s=>{COPY_STYLE_NAMES[s.id]=s.name})}catch(e){}
+}
+
+// ============================================================
+// Init
+// ============================================================
+function init(){
+  renderScenarios();
+  renderIntentionQuestions();
+  renderSubTabs();
+  switchPanel();
+  loadStyles('copy','copyStylesGrid');
+  loadStyles('copy','copyStylesGrid2');
+  loadStyles('copy','copyStylesGrid3');
+  loadStyles('image','imgStylesGrid');
+  loadStyles('image','img2imgStylesGrid');
+  loadStyles('image','i2vStylesGrid');
+  loadStyles('video','vidStylesGrid');
+  loadVoices('t2vVoiceRow');
+  loadVoices('i2vVoiceRow');
+  loadCopyStyles();
+}
+init();
 </script>
 </body>
 </html>

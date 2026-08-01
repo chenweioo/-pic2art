@@ -1,20 +1,192 @@
 {
-  "styles": [
+  "image_styles": [
     {
-      "id": "doodle_sad",
-      "name": "丧气涂鸦·荒诞风",
-      "description": "扁平线条，无阴影，带随机手写涂鸦字",
-      "prompt": "A flat vector doodle illustration, rough messy black line art, simple 2D cartoon style. Based on the main subject, create an absurd and nihilistic vibe. Featuring blank white speech bubbles and random scribble marks. Absolutely no shading, flat cel-shaded colors, minimalist background, (masterpiece, best quality).",
-      "negative_prompt": "photorealistic, 3d render, shadow, dark shade, gradient, intricate details, oil painting, texture, brush strokes, realistic face, Chinese characters, text, words, names",
-      "controlnet_scale": 0.7
+      "id": "photoreal",
+      "name": "写实摄影",
+      "icon": "📷",
+      "thumb": "#3d5a80",
+      "tag": "photorealistic photography, natural lighting, sharp details, 8K, high quality",
+      "thumb_url": "/static/thumbs/photoreal.jpg"
     },
     {
-      "id": "watercolor_soft",
-      "name": "温柔水彩风",
-      "description": "柔和边缘，半透明质感",
-      "prompt": "Soft watercolor painting, wet texture, gentle brush strokes, dreamy atmosphere, soft pastel colors, (masterpiece, high quality).",
-      "negative_prompt": "photorealistic, 3d, sharp lines, oil painting, dark shadows",
-      "controlnet_scale": 0.5
+      "id": "cinematic_img",
+      "name": "电影质感",
+      "icon": "🎬",
+      "thumb": "#6b4c3b",
+      "tag": "cinematic film still, dramatic lighting, shallow depth of field, anamorphic lens, color grading",
+      "thumb_url": "/static/thumbs/cinematic.jpg"
+    },
+    {
+      "id": "anime_ghibli",
+      "name": "治愈动漫",
+      "icon": "🌿",
+      "thumb": "#5b8c5a",
+      "tag": "anime art, Studio Ghibli style, soft golden lighting, hand-painted cel animation",
+      "thumb_url": "/static/thumbs/anime.jpg"
+    },
+    {
+      "id": "watercolor_dream",
+      "name": "温柔水彩",
+      "icon": "🎨",
+      "thumb": "#d4a0a0",
+      "tag": "watercolor painting, soft translucent washes, warm pastel tones",
+      "thumb_url": "/static/thumbs/watercolor.jpg"
+    },
+    {
+      "id": "hand_drawn",
+      "name": "手绘速写",
+      "icon": "✏️",
+      "thumb": "#8d8d8d",
+      "tag": "hand-drawn pencil sketch, expressive line art, rough texture, artistic drawing",
+      "thumb_url": "/static/thumbs/handdrawn.jpg"
+    },
+    {
+      "id": "flat_minimalist",
+      "name": "清新扁平",
+      "icon": "🖍️",
+      "thumb": "#e6b800",
+      "tag": "flat vector illustration, bold colors, clean outlines, cel-shaded, graphic design",
+      "thumb_url": "/static/thumbs/flat.jpg"
+    },
+    {
+      "id": "chinese_ink",
+      "name": "水墨工笔",
+      "icon": "🖌️",
+      "thumb": "#3c2f28",
+      "tag": "ink wash painting, elegant brush strokes, rice paper texture, oriental aesthetic",
+      "thumb_url": "/static/thumbs/ink.jpg"
+    },
+    {
+      "id": "doodle_sad",
+      "name": "丧气涂鸦",
+      "icon": "💬",
+      "thumb": "#5c5c5c",
+      "tag": "doodle sketch illustration, messy black outlines, speech bubbles, absurdist humor",
+      "thumb_url": "/static/thumbs/doodle.jpg"
+    }
+  ],
+  "video_styles": [
+    {
+      "id": "v_cinematic",
+      "name": "电影质感",
+      "icon": "🎬",
+      "thumb": "#6b4c3b",
+      "tag": "cinematic film look, dramatic lighting, anamorphic lens, color grading, smooth dolly movement",
+      "thumb_url": "/static/thumbs/cinematic.jpg"
+    },
+    {
+      "id": "v_realistic",
+      "name": "写实纪录",
+      "icon": "📹",
+      "thumb": "#4a7c59",
+      "tag": "photorealistic, natural lighting, documentary style, handheld camera, real world, sharp details",
+      "thumb_url": "/static/thumbs/photoreal.jpg"
+    },
+    {
+      "id": "v_anime",
+      "name": "治愈动漫",
+      "icon": "🌿",
+      "thumb": "#5b8c5a",
+      "tag": "anime style, Studio Ghibli, hand-drawn cel animation, vibrant colors, smooth magical motion",
+      "thumb_url": "/static/thumbs/anime.jpg"
+    },
+    {
+      "id": "v_3d_cgi",
+      "name": "3D CGI",
+      "icon": "🧸",
+      "thumb": "#e07070",
+      "tag": "3D CGI animation, Pixar style, soft volumetric lighting, bouncy joyful motion",
+      "thumb_url": "/static/thumbs/cgi.jpg"
+    },
+    {
+      "id": "v_ink_wash",
+      "name": "水墨动画",
+      "icon": "🖌️",
+      "thumb": "#3c2f28",
+      "tag": "Chinese ink wash painting animation, flowing brush strokes, elegant slow motion, misty atmosphere",
+      "thumb_url": "/static/thumbs/ink.jpg"
+    },
+    {
+      "id": "v_cyberpunk",
+      "name": "赛博朋克",
+      "icon": "🌃",
+      "thumb": "#7b2d8b",
+      "tag": "cyberpunk, neon lights, futuristic city, rain, reflections, dark atmosphere, glowing holograms",
+      "thumb_url": "/static/thumbs/cyber.jpg"
+    }
+  ],
+  "copy_styles": [
+    {
+      "id": "professional",
+      "name": "专业商务",
+      "icon": "💼",
+      "temperature": 0.3,
+      "tag": "使用专业、客观的语言，结构清晰，逻辑严谨，适合商务场合。避免口语化和网络用语。"
+    },
+    {
+      "id": "social",
+      "name": "活泼社交",
+      "icon": "📱",
+      "temperature": 0.9,
+      "tag": "语言轻松活泼，有网感，适合社交媒体传播。可以适当使用emoji和网络热词，语气要亲切自然。"
+    },
+    {
+      "id": "poetic",
+      "name": "诗意文学",
+      "icon": "🌸",
+      "temperature": 0.8,
+      "tag": "用词优美，有意境和韵律感。可以使用修辞手法（比喻、拟人、排比），富有文学性和感染力。"
+    },
+    {
+      "id": "storytelling",
+      "name": "故事叙述",
+      "icon": "📖",
+      "temperature": 0.85,
+      "tag": "用讲故事的方式写作，有情节、有人物、有情感起伏。语言生动形象，引人入胜，让读者有代入感。"
+    },
+    {
+      "id": "concise",
+      "name": "简洁有力",
+      "icon": "⚡",
+      "temperature": 0.5,
+      "tag": "语言精炼，每句话都有力量，避免废话和修饰词。直击核心，适合广告语、标题、口号等短文案。"
+    }
+  ],
+  "voice_styles": [
+    {
+      "id": "vn_yunyang",
+      "name": "云扬",
+      "icon": "🎙️",
+      "tag": "zh-CN-YunyangNeural",
+      "desc": "专业男声"
+    },
+    {
+      "id": "vn_xiaoxiao",
+      "name": "晓晓",
+      "icon": "🎙️",
+      "tag": "zh-CN-XiaoxiaoNeural",
+      "desc": "温柔女声"
+    },
+    {
+      "id": "vn_yunxi",
+      "name": "云希",
+      "icon": "🎙️",
+      "tag": "zh-CN-YunxiNeural",
+      "desc": "活泼男声"
+    },
+    {
+      "id": "vn_yunxia",
+      "name": "云夏",
+      "icon": "🎙️",
+      "tag": "zh-CN-YunxiaNeural",
+      "desc": "可爱童声"
+    },
+    {
+      "id": "vn_xiaoyi",
+      "name": "晓伊",
+      "icon": "🎙️",
+      "tag": "zh-CN-XiaoyiNeural",
+      "desc": "青春女声"
     }
   ]
 }
