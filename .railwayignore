@@ -1,0 +1,31 @@
+# Temp files
+*.pptx
+*.xlsx
+*.txt
+*.jpg
+*.png
+!*.jpeg
+
+# Large files
+film-lab-repo/
+film-lab-deploy/
+cursor/
+.netlify/
+.claude/
+static/
+
+# Python
+__pycache__/
+*.pyc
+
+# Git
+.git/
+
+# Config
+.env
+.env.example
+current_url.txt
+tunnel_mgr.py
+keepalive.py
+start.bat
+run.py
