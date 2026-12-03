@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>阿拉丁 · AI 创作 v3</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0A0F;--surface:#131318;--card:#1A1A22;--raised:#24243A;
+  --accent:#D4A853;--accent-light:#E2C478;--accent-soft:rgba(212,168,83,0.12);--accent-ring:rgba(212,168,83,0.28);
+  --fg:#EDECF2;--fg2:#A8A4C0;--fg3:#605C78;
+  --ok:#6FC99A;--ok-soft:rgba(111,201,154,0.10);--err:#E87878;
+  --hairline:rgba(255,255,255,0.06);--rule:rgba(255,255,255,0.10);--focus-ring:rgba(212,168,83,0.22);
+  --sp-xxs:4px;--sp-xs:8px;--sp-sm:12px;--sp-md:16px;--sp-lg:24px;
+  --touch:44px;--btn-h:48px;--input-h:42px;
+  --r-sm:8px;--r-md:12px;--r-pill:999px;
+  --font:'Inter',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --t-caption:11px;--t-label:12px;--t-body:14px;--t-input:15px;--t-h3:18px;--t-h1:26px;
+  --ease:cubic-bezier(0.16,1,0.3,1);--fast:150ms;--normal:250ms;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--fg);
+  overflow-x:hidden;max-width:100vw;
+  background-image:radial-gradient(ellipse 80% 40% at 50% -20%,var(--accent-soft),transparent 60%);
+  font-size:var(--t-body);line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+.app{max-width:520px;margin:0 auto;padding:12px 14px 32px;width:100%;overflow-x:hidden}
+.header{text-align:center;margin-bottom:var(--sp-sm)}
+.logo{font-size:var(--t-h1);font-weight:700;letter-spacing:-0.5px;background:linear-gradient(135deg,var(--accent),var(--accent-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tagline{font-size:var(--t-caption);color:var(--fg3);letter-spacing:3px;text-transform:uppercase;margin-top:2px;font-weight:500}
+.tab-bar{display:flex;background:var(--surface);border-radius:var(--r-pill);padding:3px;margin-bottom:var(--sp-sm);border:1px solid var(--hairline)}
+.tab-btn{flex:1;padding:10px 6px;border:none;border-radius:var(--r-pill);font-size:var(--t-label);font-weight:600;cursor:pointer;color:var(--fg2);background:transparent;display:flex;align-items:center;justify-content:center;gap:5px;font-family:var(--font);transition:all var(--fast) var(--ease);min-height:var(--touch)}
+.tab-btn:hover{color:var(--fg)}
+.tab-btn.active{background:var(--raised);color:var(--accent)}
+.tab-btn svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.tab-btn.active svg{opacity:1;color:var(--accent)}
+.sub-tabs{display:flex;gap:var(--sp-xxs);margin-bottom:var(--sp-md)}
+.sub-btn{flex:1;min-width:0;padding:9px 4px;border:1px solid var(--hairline);border-radius:var(--r-sm);background:var(--card);color:var(--fg2);font-size:11px;font-weight:500;cursor:pointer;font-family:var(--font);text-align:center;transition:all var(--fast) var(--ease);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px;min-height:var(--touch);overflow:hidden}
+.sub-btn svg{width:13px;height:13px;flex-shrink:0;opacity:.6}
+.sub-btn:hover{color:var(--fg);border-color:var(--rule)}
+.sub-btn.active{border-color:var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sub-btn.active svg{opacity:1;color:var(--accent)}
+.panel{display:none;flex-direction:column;gap:var(--sp-md)}
+.panel.show{display:flex}
+.field{display:flex;flex-direction:column;gap:var(--sp-xxs);min-width:0}
+.field-label{font-size:var(--t-caption);font-weight:600;color:var(--fg3);letter-spacing:0.8px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.field-label svg{width:12px;height:12px;opacity:.5}
+.field-label .hint{font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--fg3);opacity:.7}
+textarea{width:100%;max-width:100%;padding:12px 14px;border:1px solid var(--hairline);border-radius:var(--r-sm);background:var(--surface);color:var(--fg);font-size:var(--t-input);font-family:var(--font);line-height:1.6;resize:vertical;outline:none;transition:border-color var(--fast) var(--ease);box-sizing:border-box}
+textarea:focus{border-color:var(--focus-ring)}
+textarea::placeholder{color:var(--fg3);opacity:.45}
+.t-main{min-height:120px}
+.t-short{min-height:72px}
+.sel{position:relative;height:var(--input-h);cursor:pointer;user-select:none}
+.sel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;-webkit-appearance:none;appearance:none}
+.sel-display{position:absolute;inset:0;display:flex;align-items:center;padding:0 36px 0 14px;border:1px solid var(--hairline);border-radius:var(--r-sm);background:var(--surface);color:var(--fg);font-size:var(--t-body);font-family:var(--font);font-weight:500;transition:all var(--fast) var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.sel-display::after{content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);width:10px;height:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23D4A853' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;background-position:center;flex-shrink:0}
+.sel select:focus+.sel-display{border-color:var(--accent-ring);box-shadow:0 0 0 3px var(--accent-soft)}
+.sel select:disabled+.sel-display{opacity:.4}
+.guide-grid{display:flex;flex-direction:column;gap:var(--sp-xs)}
+.guide-item{display:flex;flex-direction:column;gap:3px;min-width:0}
+.guide-item .g-label{font-size:var(--t-caption);font-weight:500;color:var(--fg2)}
+.guide-item input{width:100%;height:var(--input-h);padding:0 12px;border:1px solid var(--hairline);border-radius:var(--r-sm);background:var(--surface);color:var(--fg);font-size:var(--t-body);font-family:var(--font);outline:none;transition:border-color var(--fast) var(--ease)}
+.guide-item input:focus{border-color:var(--focus-ring)}
+.guide-item input::placeholder{color:var(--fg3);opacity:.45}
+.style-scroll{display:flex;gap:var(--sp-xs);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;max-width:100%}
+.style-scroll::-webkit-scrollbar{display:none}
+.s-card{position:relative;flex:0 0 80px;background:var(--card);border:2px solid transparent;border-radius:var(--r-sm);cursor:pointer;overflow:hidden;transition:all var(--fast) var(--ease);touch-action:manipulation}
+.s-card:hover{border-color:var(--rule)}
+.s-card:active{transform:scale(.97)}
+.s-card.active{border-color:var(--accent);background:var(--raised);box-shadow:0 0 0 3px var(--accent-ring),0 0 24px var(--accent-soft);transform:translateY(-2px)}
+.s-card.active::after{content:'✓';position:absolute;top:3px;right:3px;width:18px;height:18px;background:var(--accent);color:var(--bg);border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:3}
+.s-card .s-thumb{aspect-ratio:16/10;overflow:hidden;background:var(--surface);display:flex;align-items:center;justify-content:center}
+.s-card .s-thumb svg{width:100%;height:100%;display:block}
+.s-card .s-label{padding:5px 4px;text-align:center;font-size:9px;font-weight:500;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-card.active .s-label{color:var(--accent);font-weight:600}
+.upload-zone{border:2px dashed var(--rule);border-radius:var(--r-md);padding:var(--sp-lg);text-align:center;cursor:pointer;transition:all var(--fast) var(--ease);background:var(--surface);position:relative;max-width:100%}
+.upload-zone:hover{border-color:var(--accent-ring)}
+.upload-zone.has{padding:var(--sp-xs);border-style:solid;border-color:var(--ok)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-zone .up-icon svg{width:28px;height:28px;color:var(--fg3)}
+.upload-zone .up-hint{font-size:var(--t-label);color:var(--fg3);margin-top:4px}
+.upload-zone .preview{max-width:100%;max-height:140px;border-radius:var(--r-sm);object-fit:contain;display:none;margin:0 auto}
+.chip-scroll{display:flex;gap:var(--sp-xxs);overflow-x:auto;scrollbar-width:none;padding-bottom:2px;max-width:100%}
+.chip-scroll::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:6px 14px;border:1px solid var(--hairline);border-radius:var(--r-pill);background:var(--card);color:var(--fg2);font-size:var(--t-caption);cursor:pointer;font-family:var(--font);font-weight:500;transition:all var(--fast) var(--ease);white-space:nowrap;touch-action:manipulation;min-height:var(--touch);display:flex;align-items:center}
+.chip:hover{color:var(--fg);border-color:var(--rule)}
+.chip:active{transform:scale(.96)}
+.chip.active{border-color:var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.opt-row{display:flex;gap:var(--sp-xxs);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;max-width:100%}
+.opt-row::-webkit-scrollbar{display:none}
+.opt{flex:0 0 auto;padding:7px 12px;border:1px solid var(--hairline);border-radius:var(--r-pill);background:var(--card);color:var(--fg2);font-size:var(--t-caption);text-align:center;cursor:pointer;font-family:var(--font);font-weight:500;transition:all var(--fast) var(--ease);touch-action:manipulation;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.opt:hover{color:var(--fg);border-color:var(--rule)}
+.opt:active{transform:scale(.96)}
+.opt.active{border-color:var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.slider-row{display:flex;align-items:center;gap:var(--sp-sm);padding:2px 0}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--raised),var(--accent));outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--fg);cursor:pointer;border:2px solid var(--accent);box-shadow:0 2px 12px var(--accent-soft)}
+.btn{width:100%;padding:0 24px;border:none;border-radius:var(--r-md);font-size:16px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px;height:52px;transition:all var(--normal) var(--ease);touch-action:manipulation;margin-top:var(--sp-xs);letter-spacing:-0.1px;position:relative}
+.btn-primary{background:linear-gradient(135deg,#B8860B 0%,var(--accent) 40%,var(--accent-light) 60%,var(--accent) 100%);background-size:200% 200%;color:#1A1410;box-shadow:0 0 0 1px rgba(212,168,83,0.15),0 4px 20px rgba(212,168,83,0.18),0 1px 3px rgba(0,0,0,0.3)}
+.btn-primary:hover:not(:disabled){box-shadow:0 0 0 1px rgba(212,168,83,0.25),0 6px 28px rgba(212,168,83,0.28),0 1px 3px rgba(0,0,0,0.3);transform:translateY(-1px)}
+.btn-primary:active:not(:disabled){transform:scale(.98);box-shadow:0 0 0 1px rgba(212,168,83,0.2),0 2px 10px rgba(212,168,83,0.12)}
+.btn-primary:disabled{opacity:.3;cursor:not-allowed;box-shadow:none;filter:grayscale(.3)}
+.btn-primary svg{width:18px;height:18px;opacity:.9}
+.action-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border:1px solid var(--rule);border-radius:var(--r-sm);background:var(--surface);color:var(--fg);font-size:var(--t-label);font-weight:500;cursor:pointer;font-family:var(--font);transition:all var(--fast) var(--ease);min-height:40px;white-space:nowrap;touch-action:manipulation}
+.action-btn:hover{background:var(--raised);border-color:var(--accent-ring);color:var(--accent);box-shadow:0 0 0 1px var(--accent-soft)}
+.action-btn:active{transform:scale(.97)}
+.action-btn svg{width:15px;height:15px;opacity:.65;flex-shrink:0}
+.action-btn:hover svg{opacity:1;color:var(--accent)}
+.dl-btn{width:100%;padding:0 20px;height:44px;border:1px solid var(--accent-ring);border-radius:var(--r-md);background:linear-gradient(135deg,rgba(212,168,83,0.12),rgba(212,168,83,0.04));color:var(--accent);font-size:var(--t-body);font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:7px;transition:all var(--fast) var(--ease);margin-top:var(--sp-xxs);touch-action:manipulation}
+.dl-btn:hover{background:linear-gradient(135deg,rgba(212,168,83,0.22),rgba(212,168,83,0.08));box-shadow:0 0 0 1px var(--accent-ring),0 0 20px var(--accent-soft);transform:translateY(-1px)}
+.dl-btn:active{transform:scale(.98)}
+.dl-btn svg{width:16px;height:16px;opacity:.8}
+.dl-btn:hover svg{opacity:1}
+.img-grid{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none;min-height:72px;align-items:center}
+.img-grid::-webkit-scrollbar{display:none}
+.img-thumb{flex:0 0 68px;height:68px;border-radius:var(--r-sm);overflow:hidden;border:2px solid var(--hairline);position:relative;cursor:default;transition:all var(--fast) var(--ease)}
+.img-thumb:hover{border-color:var(--rule)}
+.img-thumb img{width:100%;height:100%;object-fit:cover}
+.img-thumb .rm-btn{position:absolute;top:2px;right:2px;width:20px;height:20px;background:rgba(0,0,0,.75);color:var(--err);border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;line-height:1;font-weight:700;transition:all var(--fast)}
+.img-thumb .rm-btn:hover{background:rgba(200,0,0,.8);color:#fff}
+.img-grid-add{flex:0 0 68px;height:68px;border:2px dashed var(--rule);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--fg3);cursor:pointer;font-size:24px;font-weight:300;transition:all var(--fast) var(--ease);user-select:none}
+.img-grid-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.status-bar{text-align:center;font-size:var(--t-label);color:var(--fg2);min-height:18px;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 0}
+.spinner{width:15px;height:15px;border:2px solid var(--fg3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status-bar.loading{color:var(--accent)}
+.status-bar.error{color:var(--err)}
+.status-bar.success{color:var(--ok)}
+.result-box{display:none;flex-direction:column;gap:var(--sp-xs);animation:fadeIn var(--normal) var(--ease)}
+.result-box.show{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.result-box img,.result-box video{width:100%;border-radius:var(--r-md);border:1px solid var(--hairline)}
+.save-hint{text-align:center;font-size:var(--t-caption);color:var(--fg3);margin-top:2px;padding:4px 0;display:flex;align-items:center;justify-content:center;gap:4px}
+.save-hint svg{width:12px;height:12px;opacity:.5}
+.copy-result{background:var(--card);border:1px solid var(--hairline);border-radius:var(--r-md);padding:var(--sp-sm)}
+.copy-result .cr-meta{font-size:var(--t-caption);color:var(--fg3);margin-bottom:var(--sp-xs);font-weight:500}
+.copy-result .cr-text{font-size:var(--t-body);line-height:1.75;white-space:pre-wrap;color:var(--fg);margin-bottom:var(--sp-xs)}
+.style-pills{display:flex;gap:4px;overflow-x:auto;margin-bottom:var(--sp-xs);scrollbar-width:none}
+.style-pills::-webkit-scrollbar{display:none}
+.style-pill{flex:0 0 auto;padding:5px 12px;border:1px solid var(--hairline);border-radius:var(--r-pill);background:var(--surface);color:var(--fg2);font-size:var(--t-caption);cursor:pointer;font-family:var(--font);font-weight:500;transition:all var(--fast) var(--ease)}
+.style-pill.active{border-color:var(--accent-ring);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.edit-block{display:none}
+.edit-block.show{display:block;margin-bottom:var(--sp-xs)}
+.edit-block textarea{min-height:120px;font-size:var(--t-body)}
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--raised);color:var(--fg);border:1px solid var(--rule);padding:10px 24px;border-radius:var(--r-pill);font-size:var(--t-label);z-index:999;transition:transform var(--normal) var(--ease);pointer-events:none;font-weight:500;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="i-vid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-upimg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 4-8 4-8-4Z"/><path d="M4 6v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h.01"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+</defs></svg>
+
+<div class="app">
+<header class="header"><div class="logo">阿拉丁</div><div class="tagline">AI Creative Studio</div></header>
+
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="文"><svg><use href="#i-pen"/></svg>文</button>
+  <button class="tab-btn" data-tab="图"><svg><use href="#i-img"/></svg>图</button>
+  <button class="tab-btn" data-tab="视频"><svg><use href="#i-vid"/></svg>视频</button>
+</nav>
+
+<div class="sub-tabs" id="subTabs"></div>
+
+<!-- 文生文 -->
+<div class="panel show" id="panel-text2text">
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 你的想法</div>
+    <textarea id="copyMainInput" class="t-main" placeholder="写下你的想法或需求…&#10;例：为我的新咖啡品牌写一段小红书推广文案" maxlength="800"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 写作场景</div>
+    <div class="sel"><select id="scenarioSelect"></select><div class="sel-display"></div></div>
+  </div>
+  <div id="guideQuestionsWrap" class="guide-grid"></div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 文案风格</div>
+    <div class="sel"><select id="copyStyleSelect"></select><div class="sel-display"></div></div>
+  </div>
+</div>
+
+<!-- 图生文 -->
+<div class="panel" id="panel-img2text">
+  <div class="upload-zone" id="img2textUpload">
+    <div class="up-icon"><svg><use href="#i-camera"/></svg></div>
+    <div class="up-hint">点击上传图片，AI 为你解读并创作</div>
+    <img class="preview" id="img2textPreview" alt="">
+    <input type="file" id="img2textFile" accept="image/jpeg,image/png,image/webp">
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 生成目的</div>
+    <div class="opt-row" id="img2textPurpose">
+      <div class="opt active" data-purpose="描述图片内容">客观描述</div>
+      <div class="opt" data-purpose="创作小故事">创作故事</div>
+      <div class="opt" data-purpose="产品营销文案">营销文案</div>
+      <div class="opt" data-purpose="朋友圈/小红书配文">社交配文</div>
+      <div class="opt" data-purpose="诗歌/散文">诗歌散文</div>
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 文案风格</div>
+    <div class="sel"><select id="copyStyleSelect2"></select><div class="sel-display"></div></div>
+  </div>
+</div>
+
+<!-- 视频生文 -->
+<div class="panel" id="panel-video2text">
+  <div class="upload-zone" id="video2textUpload">
+    <div class="up-icon"><svg><use href="#i-film"/></svg></div>
+    <div class="up-hint" id="v2tUploadHint">点击上传视频（mp4，最大25MB）</div>
+    <video class="preview" id="video2textPreview" controls style="display:none;max-height:180px" playsinline></video>
+    <input type="file" id="video2textFile" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm">
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-eye"/></svg> 分析模式</div>
+    <div class="opt-row" id="v2tModeRow">
+      <div class="opt active" data-mode="vision">根据画面</div>
+      <div class="opt" data-mode="audio">根据音频</div>
+    </div>
+  </div>
+  <div class="field" id="v2tPurposeField">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 生成目的</div>
+    <div class="opt-row" id="video2textPurpose">
+      <div class="opt active" data-purpose="概括视频内容">概括内容</div>
+      <div class="opt" data-purpose="感人小故事">感人故事</div>
+      <div class="opt" data-purpose="解说词">解说词</div>
+      <div class="opt" data-purpose="提炼主题思想">主题提炼</div>
+      <div class="opt" data-purpose="心情文字">心情文字</div>
+    </div>
+  </div>
+  <div class="field" id="v2tStyleField">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 文案风格</div>
+    <div class="sel"><select id="copyStyleSelect3"></select><div class="sel-display"></div></div>
+  </div>
+</div>
+
+<!-- 文生图 -->
+<div class="panel" id="panel-text2img">
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 描绘画面</div>
+    <textarea id="t2iPrompt" class="t-main" placeholder="描绘你想象中的画面…&#10;例：一只柴犬在樱花树下睡觉，花瓣随风飘落" maxlength="500"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-wand"/></svg> AI 模型</div>
+    <div class="chip-scroll" id="t2iModelRow"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-wand"/></svg> 风格选择</div>
+    <div class="style-scroll" id="imgStylesGrid"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-img"/></svg> 画面比例</div>
+    <div class="opt-row" id="t2iAspect">
+      <div class="opt" data-ratio="1280*720">16:9</div>
+      <div class="opt active" data-ratio="1024*1024">1:1</div>
+      <div class="opt" data-ratio="720*1280">9:16</div>
+      <div class="opt" data-ratio="1152*864">4:3</div>
+      <div class="opt" data-ratio="864*1152">3:4</div>
+    </div>
+  </div>
+</div>
+
+<!-- 图生图 -->
+<div class="panel" id="panel-img2img">
+  <div class="upload-zone" id="img2imgUpload">
+    <div class="up-icon"><svg><use href="#i-upload"/></svg></div>
+    <div class="up-hint">点击上传参考图片，AI 基于原图风格转绘</div>
+    <img class="preview" id="img2imgPreview" alt="">
+    <input type="file" id="img2imgFile" accept="image/jpeg,image/png,image/webp">
+  </div>
+  <textarea id="i2iPrompt" class="t-short" placeholder="补充风格描述（可留空）&#10;例：油画风格，温暖色调，笔触厚重" maxlength="300"></textarea>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-wand"/></svg> AI 模型 <span class="hint">（切换模型可改变生成效果）</span></div>
+    <div class="chip-scroll" id="i2iModelRow"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-wand"/></svg> 风格选择 <span class="hint">（21种风格，横向滑动查看更多）</span></div>
+    <div class="style-scroll" id="img2imgStylesGrid"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-wand"/></svg> 风格强度 <span class="slider-val" id="strengthVal">50</span></div>
+    <div class="slider-row">
+      <span style="font-size:var(--t-caption);color:var(--fg3)">原图</span>
+      <input type="range" id="strengthSlider" min="10" max="90" value="50">
+      <span style="font-size:var(--t-caption);color:var(--fg3)">风格化</span>
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-img"/></svg> 画面比例</div>
+    <div class="opt-row" id="i2iAspect">
+      <div class="opt" data-ratio="1280*720">16:9</div>
+      <div class="opt active" data-ratio="1024*1024">1:1</div>
+      <div class="opt" data-ratio="720*1280">9:16</div>
+      <div class="opt" data-ratio="1152*864">4:3</div>
+      <div class="opt" data-ratio="864*1152">3:4</div>
+    </div>
+  </div>
+</div>
+
+<!-- 文生视频 -->
+<div class="panel" id="panel-text2video">
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 描述视频画面</div>
+    <textarea id="t2vPrompt" class="t-main" placeholder="描述你想要生成的视频画面…&#10;例：一只柴犬在樱花树下睡觉，花瓣随风飘落，电影质感" maxlength="500"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-wand"/></svg> 风格选择</div>
+    <div class="style-scroll" id="vidStylesGrid"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-vid"/></svg> 视频模型 <span class="hint">← 点击切换</span></div>
+    <div class="chip-scroll" id="t2vModelRow"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-mic"/></svg> 配音旁白 <span class="hint">（可选 · 留空AI自动生成旁白）</span></div>
+    <textarea id="t2vVoiceScript" class="t-short" placeholder="输入旁白文字。留空则AI根据画面描述自动生成配音旁白"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-mic"/></svg> 旁白配音风格 <span class="hint">← 滑动选择</span></div>
+    <div class="chip-scroll" id="t2vVoiceRow"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-mic"/></svg> 人物台词 <span class="hint">（可选 · 与旁白不同的人声）</span></div>
+    <textarea id="t2vCharScript" class="t-short" placeholder="输入视频中人物的台词对话，AI 会用不同的嗓音配音。留空则不生成人物配音"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-mic"/></svg> 人物配音风格 <span class="hint">← 滑动选择（与旁白不同以区分）</span></div>
+    <div class="chip-scroll" id="t2vCharVoiceRow"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-vid"/></svg> 视频时长</div>
+    <div class="opt-row" id="t2vDur">
+      <div class="opt active" data-dur="5">5s</div>
+      <div class="opt" data-dur="10">10s</div>
+      <div class="opt" data-dur="15">15s</div>
+      <div class="opt" data-dur="20">20s</div>
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-img"/></svg> 画面比例</div>
+    <div class="opt-row" id="t2vAspect">
+      <div class="opt" data-va="16:9">16:9</div>
+      <div class="opt active" data-va="9:16">9:16</div>
+      <div class="opt" data-va="4:3">4:3</div>
+      <div class="opt" data-va="3:4">3:4</div>
+    </div>
+  </div>
+</div>
+
+<!-- 图生视频 -->
+<div class="panel" id="panel-img2video">
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-camera"/></svg> 上传图片 <span class="hint">（支持多张，AI自动编排顺序）</span></div>
+    <div class="img-grid" id="i2vImgGrid">
+      <div class="img-grid-add" id="i2vAddBtn">+</div>
+    </div>
+    <input type="file" id="i2vFileInput" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-star"/></svg> 视频描述 <span class="hint">（AI将根据描述编排图片顺序并生成旁白）</span></div>
+    <textarea id="i2vVideoDesc" class="t-main" placeholder="描述你想要的视频效果…&#10;例：一个温暖治愈的旅行记录，从清晨出发到日落归来，配浪漫旁白" maxlength="500"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-wand"/></svg> 风格选择</div>
+    <div class="style-scroll" id="i2vStylesGrid"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-mic"/></svg> 旁白配音风格 <span class="hint">← 滑动选择</span></div>
+    <div class="chip-scroll" id="i2vVoiceRow"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-mic"/></svg> 人物台词 <span class="hint">（可选 · 与旁白不同的人声）</span></div>
+    <textarea id="i2vCharScript" class="t-short" placeholder="输入视频中人物的台词对话。留空则不生成人物配音"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label"><svg><use href="#i-mic"/></svg> 人物配音风格 <span class="hint">← 滑动选择</span></div>
+    <div class="chip-scroll" id="i2vCharVoiceRow"></div>
+  </div>
+</div>
+
+<button class="btn btn-primary" id="genBtn">
+  <svg id="btnIcon"><use href="#i-star"/></svg>
+  <span id="btnText">开始创作</span>
+</button>
+<div class="status-bar" id="statusBar"></div>
+<div class="result-box" id="resultBox">
+  <div id="resultVideoWrap" style="display:none;position:relative;cursor:pointer;border-radius:var(--r-md);overflow:hidden;background:#111;">
+    <img id="resultVideoPoster" alt="视频已生成" style="width:100%;max-height:400px;object-fit:contain;display:block;opacity:0.6;">
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+      <svg style="width:64px;height:64px;color:var(--gold);filter:drop-shadow(0 0 12px rgba(0,0,0,.5));"><circle cx="32" cy="32" r="30" fill="rgba(0,0,0,.5)" stroke="currentColor" stroke-width="3"/><polygon points="24,16 24,48 46,32" fill="currentColor"/></svg>
+    </div>
+    <div style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:var(--t-caption);color:var(--fg2);pointer-events:none;">点击播放视频，播放后长按可保存</div>
+  </div>
+  <video id="resultVideo" controls style="display:none" playsinline></video>
+  <img id="resultImg" alt="作品">
+  <div class="copy-result" id="copyResult" style="display:none">
+    <div class="cr-meta" id="copyMeta"></div>
+    <div class="style-pills" id="stylePills"></div>
+    <div class="cr-text" id="copyText"></div>
+    <div class="edit-block" id="editBlock"></div>
+    <div class="action-bar">
+      <button class="action-btn" id="btnCopy"><svg><use href="#i-copy"/></svg>复制</button>
+      <button class="action-btn" id="btnMultiStyle"><svg><use href="#i-refresh"/></svg>更多风格</button>
+      <button class="action-btn" id="btnEditToggle"><svg><use href="#i-edit"/></svg>编辑</button>
+    </div>
+  </div>
+  <button class="dl-btn" id="downloadBtn" onclick="return false"><svg><use href="#i-info"/></svg>长按图片保存到相册</button>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   阿拉丁 AI 创作 — 前端 SPA
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+// ---- State ----
+let tab = '文', sub = 'text2text';
+let copyScenario = '营销推广', copyStyle = 'professional', copyFile = null, copyPurpose = '描述图片内容';
+let copyVFile = null, copyVPurpose = '概括视频内容', copyAnswers = {}, v2tMode = 'vision';
+let imgStyle = null, imgAspect = '1024*1024', t2iModel = 'dashscope';
+let i2iStyle = '101', i2iAspect = '1024*1024', i2iFile = null, imgStrength = 50, i2iModel = 'replicate';
+let vidStyle = null, vidAspect = '9:16', vidDuration = 5, vidVoice = 'vn_yunyang', vidCharVoice = 'vn_xiaoxiao', t2vModel = 'prunaai';
+let i2vStyle = null, i2vVoice = 'vn_yunyang', i2vCharVoice = 'vn_xiaoxiao', i2vFiles = [];
+let copyResultText = '', multiStyleData = null, currentStylePill = 0, editingCopy = false;
+let lastDlUrl = '', lastMediaType = '';
+
+// ---- 后端地址（阿里云 FC）----
+// 前端可部署在任意静态托管（Netlify 等），统一指向 FC 后端。
+var ACTIVE_API = 'https://aladdin-hz-bfqaodghkt.cn-hangzhou.fcapp.run';
+var R = function(p){return ACTIVE_API + p};
+
+// ---- Utilities ----
+let ttId;
+function toast(m) {
+  clearTimeout(ttId);
+  $('toast').textContent = m;
+  $('toast').classList.add('show');
+  ttId = setTimeout(function() { $('toast').classList.remove('show'); }, 3000);
+}
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ---- Scenarios ----
+const SCENARIOS = [
+  { id: '营销推广', desc: '广告/社媒/品牌', qs: [
+    { l: '目标受众', p: '如：25-35岁职场女性' }, { l: '推广渠道', p: '如：抖音 / 公众号 / 线下海报' },
+    { l: '核心卖点', p: '用一句话说清你的产品或服务' }, { l: '品牌调性', p: '如：高端 / 亲民 / 科技感 / 文艺' }
+  ]},
+  { id: '个人表达', desc: '情感/态度/记录', qs: [
+    { l: '情感态度', p: '你想表达什么情感或态度？' }, { l: '写给谁看', p: '朋友 / 公众 / 自己 / 特定的人' },
+    { l: '文章长度', p: '短句 / 段落 / 长文' }, { l: '氛围', p: '温暖 / 激昂 / 冷静 / 幽默 / 伤感' }
+  ]},
+  { id: '故事创作', desc: '小说/短篇/叙事', qs: [
+    { l: '发生场景', p: '时间 / 地点 / 世界观' }, { l: '主角特点', p: '名字、性格、身份' },
+    { l: '核心冲突', p: '故事的关键矛盾或转折' }, { l: '期望结局', p: '圆满 / 开放 / 反转' }
+  ]},
+  { id: '产品描述', desc: '电商/详情页', qs: [
+    { l: '产品信息', p: '产品名称和类别' }, { l: '核心特点', p: '最突出的3个功能或特点' },
+    { l: '差异化', p: '跟竞品最大的不同是什么？' }, { l: '目标用户', p: '典型用户是谁？解决什么痛点？' }
+  ]},
+  { id: '自由发挥', desc: '不限主题', qs: [] }
+];
+
+function syncSel(sel) {
+  var d = sel.closest('.sel');
+  if (d) { var o = sel.options[sel.selectedIndex]; if (o) d.querySelector('.sel-display').textContent = o.text; }
+}
+
+function renderScenario() {
+  var sel = $('scenarioSelect');
+  sel.innerHTML = SCENARIOS.map(function(s) {
+    return '<option value="' + s.id + '"' + (s.id === copyScenario ? ' selected' : '') + '>' + s.id + ' — ' + s.desc + '</option>';
+  }).join('');
+}
+renderScenario();
+syncSel($('scenarioSelect'));
+$('scenarioSelect').addEventListener('change', function() {
+  copyScenario = this.value; copyAnswers = {}; renderGuides(); syncSel(this);
+  $('resultBox').classList.remove('show');
+});
+
+function renderGuides() {
+  var sc = SCENARIOS.find(function(s) { return s.id === copyScenario; });
+  var w = $('guideQuestionsWrap');
+  if (!sc || sc.id === '自由发挥') { w.innerHTML = ''; return; }
+  w.innerHTML = sc.qs.map(function(q) {
+    var v = esc(copyAnswers[q.l] || '');
+    return '<div class="guide-item"><div class="g-label">' + q.l + '</div><input type="text" placeholder="' + q.p + '" value="' + v + '" data-k="' + esc(q.l) + '"></div>';
+  }).join('');
+}
+renderGuides();
+$('guideQuestionsWrap').addEventListener('input', function(e) {
+  if (e.target.tagName === 'INPUT') copyAnswers[e.target.dataset.k] = e.target.value;
+});
+
+// ---- Copy styles ----
+var COPY_NAMES = {};
+async function loadCopyStyles() {
+  try {
+    var r = await fetch(R('/styles?mode=copy'));
+    var d = await r.json();
+    d.styles.forEach(function(s) { COPY_NAMES[s.id] = s.name; });
+    var opts = d.styles.map(function(s) {
+      return '<option value="' + s.id + '"' + (s.id === copyStyle ? ' selected' : '') + '>' + s.icon + ' ' + s.name + '</option>';
+    }).join('');
+    ['copyStyleSelect', 'copyStyleSelect2', 'copyStyleSelect3'].forEach(function(id) {
+      var el = $(id);
+      if (el) {
+        el.innerHTML = opts;
+        syncSel(el);
+        el.addEventListener('change', function() {
+          copyStyle = this.value; syncSel(this);
+          $('resultBox').classList.remove('show');
+        });
+      }
+    });
+  } catch(e) {}
+}
+loadCopyStyles();
+
+// ---- Style thumb SVGs ----
+const ARTT = [
+  '<svg viewBox="0 0 96 60"><defs><linearGradient id="G0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a8bc2"/><stop offset=".6" stop-color="#8cc0e8"/><stop offset=".6" stop-color="#5a9e5f"/><stop offset="1" stop-color="#3a6e3f"/></linearGradient></defs><rect width="96" height="60" fill="url(#G0)"/><circle cx="80" cy="9" r="6" fill="#ffe580" opacity=".8"/></svg>',
+  '<svg viewBox="0 0 96 60"><defs><radialGradient id="G1" cx=".5" cy=".3"><stop offset="0" stop-color="#2a1420"/><stop offset="1" stop-color="#0a0a18"/></radialGradient></defs><rect width="96" height="60" fill="url(#G1)"/><ellipse cx="48" cy="18" rx="15" ry="19" fill="#c88840" opacity=".12"/></svg>',
+  '<svg viewBox="0 0 96 60"><rect width="96" height="60" fill="#a8d8f0"/><ellipse cx="24" cy="8" rx="11" ry="5" fill="#fff" opacity=".7"/><ellipse cx="50" cy="42" rx="16" ry="10" fill="#7ab85c"/></svg>',
+  '<svg viewBox="0 0 96 60"><rect width="96" height="60" fill="#f5ece8"/><circle cx="28" cy="20" r="11" fill="#e0b0b8" opacity=".5"/><circle cx="68" cy="38" r="8" fill="#d0c0c8" opacity=".3"/></svg>',
+  '<svg viewBox="0 0 96 60"><rect width="96" height="60" fill="#faf8f4"/><ellipse cx="44" cy="20" rx="10" ry="11" fill="none" stroke="#8d8d8d" stroke-width="1.2" stroke-dasharray="3,2"/><line x1="44" y1="31" x2="44" y2="48" stroke="#8d8d8d" stroke-width=".8"/></svg>',
+  '<svg viewBox="0 0 96 60"><rect width="96" height="60" fill="#faf8f5"/><rect x="5" y="9" width="24" height="39" rx="2" fill="#ff6b6b"/><rect x="33" y="21" width="24" height="27" rx="2" fill="#ffd93d"/><circle cx="74" cy="24" r="11" fill="#4ecdc4"/></svg>',
+  '<svg viewBox="0 0 96 60"><rect width="96" height="60" fill="#e8e0d4"/><polygon points="0,51 20,32 32,44 44,26 56,39 72,21 88,35 96,28 96,60 0,60" fill="#1a1210" opacity=".4"/><circle cx="84" cy="14" r="6" fill="none" stroke="#c03030" stroke-width="1.2"/></svg>',
+  '<svg viewBox="0 0 96 60"><rect width="96" height="60" fill="#fefef8"/><ellipse cx="32" cy="16" rx="8" ry="10" fill="none" stroke="#222" stroke-width="1.2"/><line x1="32" y1="26" x2="32" y2="44" stroke="#222" stroke-width="1.2"/><path d="M8 24 Q14 18 22 22 Q28 28 20 32" fill="none" stroke="#333" stroke-width="1"/></svg>',
+  '<svg viewBox="0 0 96 60"><defs><radialGradient id="G2" cx=".35" cy=".3"><stop offset="0" stop-color="#f0c8c8"/><stop offset=".4" stop-color="#e07070"/><stop offset="1" stop-color="#8a2020"/></radialGradient></defs><rect width="96" height="60" fill="#6090c0"/><circle cx="44" cy="28" r="15" fill="url(#G2)"/><rect x="0" y="42" width="96" height="18" fill="#8898a8" opacity=".3"/></svg>',
+  '<svg viewBox="0 0 96 60"><rect width="96" height="60" fill="#060618"/><rect x="4" y="21" width="13" height="39" fill="#101028"/><rect x="21" y="14" width="12" height="46" fill="#0c0c20"/><rect x="38" y="6" width="14" height="54" fill="#141430"/><rect x="60" y="18" width="12" height="42" fill="#0e0e22"/><line x1="20" y1="12" x2="21" y2="12" stroke="#ff00a0" stroke-width="2"/></svg>'
+];
+var _cid = 0;
+function artSvg(i) {
+  var g = 'G' + (_cid++);
+  return (ARTT[i % ARTT.length] || ARTT[0]).replace(/G\d/g, g);
+}
+
+async function loadStyles(mode, gid) {
+  try {
+    var r = await fetch(R('/styles?mode=' + mode));
+    var d = await r.json();
+    var g = $(gid);
+    if (!g) return;
+    g.innerHTML = '';
+    d.styles.forEach(function(x, i) {
+      var c = document.createElement('div');
+      c.className = 's-card';
+      c.innerHTML = mode === 'copy' ?
+        '<div class="s-label" style="font-size:12px">' + x.icon + ' ' + x.name + '</div>' :
+        '<div class="s-thumb">' + artSvg(i) + '</div><div class="s-label">' + x.name + '</div>';
+      c.onclick = function() {
+        g.querySelectorAll('.s-card').forEach(function(v) { v.classList.remove('active'); });
+        c.classList.add('active');
+        setStyle(gid, x.id);
+      };
+      if (i === 0) { c.classList.add('active'); setStyle(gid, x.id); }
+      g.appendChild(c);
+    });
+  } catch(e) {
+    if (g) g.innerHTML = '<div style="color:var(--fg3);padding:12px;font-size:11px;text-align:center">加载失败</div>';
+  }
+}
+
+function setStyle(gid, id) {
+  if (gid === 'img2imgStylesGrid') i2iStyle = id;
+  else if (gid === 'i2vStylesGrid') i2vStyle = id;
+  else if (gid === 'vidStylesGrid') vidStyle = id;
+  else imgStyle = id;
+}
+
+// ---- I2I Model selector ----
+async function loadI2iModels() {
+  try {
+    var r = await fetch(R('/styles?mode=i2i_models'));
+    var d = await r.json();
+    var row = $('i2iModelRow');
+    if (!row) return;
+    row.innerHTML = '';
+    d.styles.forEach(function(m) {
+      var c = document.createElement('div');
+      c.className = 'chip';
+      c.textContent = m.name;
+      c.title = m.desc;
+      c.onclick = function() {
+        row.querySelectorAll('.chip').forEach(function(x) { x.classList.remove('active'); });
+        c.classList.add('active');
+        i2iModel = m.id;
+        $('resultBox').classList.remove('show');
+      };
+      if (m.id === i2iModel) c.classList.add('active');
+      row.appendChild(c);
+    });
+  } catch(e) {}
+}
+
+// ---- T2I model selector ----
+async function loadT2iModels(){try{var r=await fetch(R('/styles?mode=t2i_models'));var d=await r.json();var row=$('t2iModelRow');if(!row)return;row.innerHTML='';d.styles.forEach(function(m){var c=document.createElement('div');c.className='chip';c.textContent=m.name;c.title=m.desc;c.onclick=function(){row.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active')});c.classList.add('active');t2iModel=m.id;$('resultBox').classList.remove('show')};if(m.id===t2iModel)c.classList.add('active');row.appendChild(c)})}catch(e){}}
+// ---- T2V model selector ----
+async function loadT2vModels(){try{var r=await fetch(R('/styles?mode=t2v_models'));var d=await r.json();var row=$('t2vModelRow');if(!row)return;row.innerHTML='';d.styles.forEach(function(m){var c=document.createElement('div');c.className='chip';c.textContent=m.name;c.title=m.desc;c.onclick=function(){row.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active')});c.classList.add('active');t2vModel=m.id;$('resultBox').classList.remove('show')};if(m.id===t2vModel)c.classList.add('active');row.appendChild(c)})}catch(e){}}
+// ---- Voice chips ----
+async function loadVoices(rid) {
+  try {
+    var r = await fetch(R('/styles?mode=voice'));
+    var d = await r.json();
+    var row = $(rid);
+    if (!row) return;
+    row.innerHTML = '';
+    d.styles.forEach(function(v) {
+      var c = document.createElement('div');
+      c.className = 'chip';
+      c.textContent = v.name + ' · ' + v.desc;
+      c.onclick = function() {
+        row.querySelectorAll('.chip').forEach(function(x) { x.classList.remove('active'); });
+        c.classList.add('active');
+        if (rid === 't2vVoiceRow') vidVoice = v.id;
+        else if (rid === 'i2vVoiceRow') i2vVoice = v.id;
+        else if (rid === 't2vCharVoiceRow') vidCharVoice = v.id;
+        else if (rid === 'i2vCharVoiceRow') i2vCharVoice = v.id;
+      };
+      var sel = (rid === 't2vVoiceRow' && v.id === vidVoice)
+             || (rid === 'i2vVoiceRow' && v.id === i2vVoice)
+             || (rid === 't2vCharVoiceRow' && v.id === vidCharVoice)
+             || (rid === 'i2vCharVoiceRow' && v.id === i2vCharVoice);
+      if (sel) c.classList.add('active');
+      row.appendChild(c);
+    });
+  } catch(e) {}
+}
+
+// ---- Tab switching ----
+const subMap = {
+  文: [{ id: 'text2text', l: '文生文', i: '#i-doc' }, { id: 'img2text', l: '图生文', i: '#i-upimg' }, { id: 'video2text', l: '视频生文', i: '#i-film' }],
+  图: [{ id: 'text2img', l: '文生图', i: '#i-doc' }, { id: 'img2img', l: '图生图', i: '#i-upimg' }],
+  视频: [{ id: 'text2video', l: '文生视频', i: '#i-doc' }, { id: 'img2video', l: '图生视频', i: '#i-upimg' }]
+};
+const defSub = { 文: 'text2text', 图: 'text2img', 视频: 'text2video' };
+const btnLabels = { text2text: '生成文案', img2text: '分析图片生成文案', video2text: '分析视频生成文案', text2img: '生成图片', img2img: '风格迁移', text2video: '生成视频', img2video: '生成图片视频' };
+
+function switchTab(t) { tab = t; sub = defSub[t]; document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === t); }); renderSubs(); switchPanel(); }
+function switchSub(s) { sub = s; renderSubs(); switchPanel(); }
+function renderSubs() {
+  var items = subMap[tab] || [];
+  $('subTabs').innerHTML = items.map(function(s) {
+    return '<button class="sub-btn' + (s.id === sub ? ' active' : '') + '" data-sub="' + s.id + '"><svg><use href="' + s.i + '"/></svg>' + s.l + '</button>';
+  }).join('');
+}
+function switchPanel() {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('show'); });
+  var p = $('panel-' + sub);
+  if (p) p.classList.add('show');
+  $('btnText').textContent = btnLabels[sub] || '开始创作';
+  $('resultBox').classList.remove('show');
+}
+
+$('tabBar').addEventListener('click', function(e) { var b = e.target.closest('.tab-btn'); if (!b) return; switchTab(b.dataset.tab); });
+$('subTabs').addEventListener('click', function(e) { var b = e.target.closest('.sub-btn'); if (!b) return; switchSub(b.dataset.sub); });
+
+// ---- Image resize (client-side) ----
+async function resizeImg(file, maxSide, quality) {
+  maxSide = maxSide || 1200; quality = quality || 0.85;
+  return new Promise(function(resolve, reject) {
+    if (!file.type.startsWith('image/')) { resolve(file); return; }
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function() {
+      URL.revokeObjectURL(url);
+      var w = img.width, h = img.height;
+      if (w <= maxSide && h <= maxSide) { resolve(file); return; }
+      var ratio = maxSide / Math.max(w, h);
+      w = Math.round(w * ratio); h = Math.round(h * ratio);
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+      c.toBlob(function(b) {
+        resolve(new File([b], file.name, { type: 'image/jpeg', lastModified: Date.now() }));
+      }, 'image/jpeg', quality);
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+// ---- File uploads ----
+function setupUpload(zid, fid, pid, isVid) {
+  var z = $(zid), f = $(fid), p = $(pid);
+  if (!z || !f) return;
+  z.addEventListener('click', function(e) { if (e.target !== f) f.click(); });
+  f.addEventListener('change', async function() {
+    var fl = f.files[0];
+    if (!fl) return;
+    var isV2tAudio = fid === 'video2textFile' && v2tMode === 'audio';
+    var maxSize = isVid ? (isV2tAudio ? 80 * 1024 * 1024 : 25 * 1024 * 1024) : 20 * 1024 * 1024;
+    var label = isVid ? (isV2tAudio ? '80MB' : '25MB') : '20MB';
+    if (fl.size > maxSize) { toast('文件太大！请上传小于 ' + label + ' 的文件'); f.value = ''; return; }
+    if (!isVid && fl.type.startsWith('image/')) fl = await resizeImg(fl);
+    if (fid === 'img2textFile') copyFile = fl;
+    else if (fid === 'video2textFile') copyVFile = fl;
+    else if (fid === 'img2imgFile') i2iFile = fl;
+    z.classList.add('has');
+    if (p) {
+      var u = URL.createObjectURL(fl);
+      if (isVid && p.tagName === 'VIDEO') { p.src = u; p.style.display = 'block'; }
+      else if (p.tagName === 'IMG') { p.src = u; p.style.display = 'block'; }
+      var ic = z.querySelector('.up-icon'); if (ic) ic.style.display = 'none';
+      var hi = z.querySelector('.up-hint'); if (hi) hi.style.display = 'none';
+    }
+    $('resultBox').classList.remove('show');
+  });
+}
+setupUpload('img2textUpload', 'img2textFile', 'img2textPreview', false);
+setupUpload('video2textUpload', 'video2textFile', 'video2textPreview', true);
+setupUpload('img2imgUpload', 'img2imgFile', 'img2imgPreview', false);
+
+// ---- Multi-image I2V ----
+function renderI2vGrid() {
+  var g = $('i2vImgGrid'); if (!g) return;
+  g.querySelectorAll('.img-thumb').forEach(function(t) { t.remove(); });
+  var add = g.querySelector('.img-grid-add');
+  i2vFiles.forEach(function(fl, i) {
+    var d = document.createElement('div'); d.className = 'img-thumb';
+    var img = document.createElement('img'); img.src = URL.createObjectURL(fl);
+    var rm = document.createElement('button'); rm.className = 'rm-btn'; rm.textContent = '×';
+    rm.onclick = function(e) {
+      e.stopPropagation();
+      URL.revokeObjectURL(img.src);
+      i2vFiles.splice(i, 1);
+      renderI2vGrid();
+    };
+    d.appendChild(img); d.appendChild(rm);
+    g.insertBefore(d, add);
+  });
+}
+$('i2vAddBtn').addEventListener('click', function() { $('i2vFileInput').click(); });
+$('i2vFileInput').addEventListener('change', function() {
+  var nf = Array.from($('i2vFileInput').files || []);
+  var maxS = 20 * 1024 * 1024;
+  if (i2vFiles.length + nf.length > 12) { toast('最多上传12张图片'); $('i2vFileInput').value = ''; return; }
+  nf.forEach(function(f) {
+    if (f.size > maxS) { toast('图片 ' + f.name + ' 超过20MB限制'); return; }
+    if (!f.type.startsWith('image/')) { toast('文件 ' + f.name + ' 不是图片'); return; }
+    i2vFiles.push(f);
+  });
+  renderI2vGrid();
+  $('i2vFileInput').value = '';
+  $('resultBox').classList.remove('show');
+});
+
+// ---- Purpose + Options ----
+function setupPurp(gid) {
+  var g = $(gid); if (!g) return;
+  g.addEventListener('click', function(e) {
+    var b = e.target.closest('.opt'); if (!b) return;
+    g.querySelectorAll('.opt').forEach(function(x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    if (gid === 'img2textPurpose') copyPurpose = b.dataset.purpose;
+    else copyVPurpose = b.dataset.purpose;
+    $('resultBox').classList.remove('show');
+  });
+}
+setupPurp('img2textPurpose'); setupPurp('video2textPurpose');
+// ---- V2T mode toggle (画面/音频) ----
+(function(){
+  var row = $('v2tModeRow'); if (!row) return;
+  row.addEventListener('click', function(e) {
+    var b = e.target.closest('.opt'); if (!b) return;
+    row.querySelectorAll('.opt').forEach(function(x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    v2tMode = b.dataset.mode;
+    var hint = $('v2tUploadHint');
+    var showStyle = v2tMode === 'vision';
+    // Toggle purpose + style fields visibility
+    var pf = $('v2tPurposeField'), sf = $('v2tStyleField');
+    if (pf) pf.style.display = showStyle ? '' : 'none';
+    if (sf) sf.style.display = showStyle ? '' : 'none';
+    if (hint) hint.textContent = showStyle
+      ? '点击上传视频（mp4，最大25MB）'
+      : '点击上传视频（mp4/mkv/webm，最大80MB · 提取音频识别 · 按原文生成）';
+    $('resultBox').classList.remove('show');
+  });
+})();
+
+function setupOpts(gid, cb) {
+  var g = $(gid); if (!g) return;
+  g.addEventListener('click', function(e) {
+    var b = e.target.closest('.opt'); if (!b) return;
+    g.querySelectorAll('.opt').forEach(function(x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    cb(b);
+  });
+}
+setupOpts('t2iAspect', function(b) { imgAspect = b.dataset.ratio; });
+setupOpts('i2iAspect', function(b) { i2iAspect = b.dataset.ratio; });
+setupOpts('t2vAspect', function(b) { vidAspect = b.dataset.va; });
+setupOpts('t2vDur', function(b) { vidDuration = parseInt(b.dataset.dur); });
+$('strengthSlider').addEventListener('input', function() {
+  imgStrength = parseInt($('strengthSlider').value);
+  $('strengthVal').textContent = imgStrength;
+});
+
+// ---- Timer ----
+var ti = null;
+function startTimer() {
+  var s = 0;
+  function t() {
+    s++;
+    var m = s <= 6 ? '正在创作…' : s <= 14 ? 'AI 正在构思…' : s <= 25 ? '精雕细琢…' : '即将完成…';
+    $('statusBar').className = 'status-bar loading';
+    $('statusBar').innerHTML = '<div class="spinner"></div>' + m + ' <span style="color:var(--fg3);font-size:10px">' + s + 's</span>';
+  }
+  t(); ti = setInterval(t, 1000);
+}
+function stopTimer() { clearInterval(ti); ti = null; }
+function ok() {
+  $('statusBar').className = 'status-bar success';
+  $('statusBar').innerHTML = '<svg style="width:15px;height:15px"><use href="#i-check"/></svg> 创作完成';
+}
+
+// ---- Show results ----
+function showCopy(text, sid) {
+  $('resultImg').style.display = 'none';
+  $('resultVideo').style.display = 'none';
+  $('downloadBtn').style.display = 'none';
+  $('copyResult').style.display = 'block';
+  $('copyMeta').textContent = '风格: ' + (COPY_NAMES[sid] || sid);
+  $('copyText').textContent = text;
+  $('copyText').style.display = 'block';
+  $('editBlock').classList.remove('show');
+  multiStyleData = null; editingCopy = false;
+  $('btnEditToggle').innerHTML = '<svg><use href="#i-edit"/></svg>编辑';
+  $('stylePills').innerHTML = '';
+  $('resultBox').classList.add('show');
+  $('resultBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function showMulti(data) {
+  $('resultImg').style.display = 'none';
+  $('resultVideo').style.display = 'none';
+  $('downloadBtn').style.display = 'none';
+  $('copyResult').style.display = 'block';
+  multiStyleData = data;
+  var names = Object.keys(data);
+  if (names.length > 0) copyResultText = data[names[0]];
+  $('copyMeta').textContent = '多风格变体 — 点击切换';
+  $('copyText').style.display = 'none';
+  $('stylePills').innerHTML = names.map(function(n, i) {
+    return '<button class="style-pill' + (i === currentStylePill ? ' active' : '') + '" data-idx="' + i + '">' + n + '</button>';
+  }).join('');
+  showPill(currentStylePill);
+  $('resultBox').classList.add('show');
+  $('resultBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function showPill(idx) {
+  if (!multiStyleData) return;
+  var names = Object.keys(multiStyleData);
+  if (idx >= names.length) idx = 0;
+  currentStylePill = idx;
+  $('copyText').textContent = multiStyleData[names[idx]];
+  $('copyText').style.display = 'block';
+  $('copyMeta').textContent = '风格: ' + names[idx];
+  document.querySelectorAll('#stylePills .style-pill').forEach(function(b, i) { b.classList.toggle('active', i === idx); });
+}
+$('stylePills').addEventListener('click', function(e) {
+  var b = e.target.closest('.style-pill');
+  if (!b) return;
+  showPill(parseInt(b.dataset.idx));
+});
+
+// ---- Generate ----
+$('genBtn').addEventListener('click', async function() {
+  $('resultBox').classList.remove('show');
+  ['resultImg', 'resultVideo', 'resultVideoWrap', 'copyResult'].forEach(function(id) { var el = $(id); el.style.display = 'none'; });
+
+  var isCopy = tab === '文';
+  var url, fd = new FormData();
+
+  if (isCopy) {
+    url = '/generate-copy';
+    fd.append('mode', sub);
+    fd.append('style_id', copyStyle);
+    if (sub === 'text2text') {
+      var t = $('copyMainInput').value.trim();
+      if (t.length < 2) { toast('请输入至少 2 个字'); return; }
+      fd.append('scenario', copyScenario);
+      fd.append('free_text', t);
+      fd.append('answers_json', JSON.stringify(copyAnswers));
+    } else if (sub === 'img2text') {
+      if (!copyFile) { toast('请上传一张图片'); return; }
+      fd.append('file', copyFile);
+      fd.append('purpose', copyPurpose);
+    } else if (sub === 'video2text') {
+      if (!copyVFile) { toast('请上传一个视频'); return; }
+      fd.append('file', copyVFile);
+      fd.append('v2t_mode', v2tMode);
+      if (v2tMode === 'audio') {
+        fd.append('purpose', 'transcribe');
+      } else {
+        fd.append('purpose', copyVPurpose);
+        fd.append('style_id', copyStyle);
+      }
+    }
+  } else {
+    url = '/generate';
+    if (sub === 'text2img') {
+      var t = $('t2iPrompt').value.trim();
+      if (t.length < 2) { toast('请输入至少 2 个字'); return; }
+      if (!imgStyle) { toast('请选择风格'); return; }
+      fd.append('prompt', t);
+      fd.append('style_id', imgStyle);
+      fd.append('mode', 'text');
+      fd.append('aspect', imgAspect);
+      fd.append('t2i_model', t2iModel);
+    } else if (sub === 'img2img') {
+      if (!i2iFile) { toast('请上传参考图片'); return; }
+      if (!i2iStyle) { toast('请选择风格'); return; }
+      fd.append('prompt', $('i2iPrompt').value.trim() || '');
+      fd.append('style_id', i2iStyle);
+      fd.append('mode', 'img2img');
+      fd.append('aspect', i2iAspect);
+      fd.append('file', i2iFile);
+      fd.append('strength', imgStrength.toString());
+      fd.append('i2i_model', i2iModel);
+    } else if (sub === 'text2video') {
+      var t = $('t2vPrompt').value.trim();
+      if (t.length < 2) { toast('请输入至少 2 个字'); return; }
+      if (!vidStyle) { toast('请选择风格'); return; }
+      fd.append('prompt', t);
+      fd.append('style_id', vidStyle);
+      fd.append('mode', 'video');
+      fd.append('aspect', vidAspect);
+      fd.append('video_duration', vidDuration.toString());
+      fd.append('voice_id', vidVoice);
+      fd.append('t2v_model', t2vModel);
+      var vs = $('t2vVoiceScript').value.trim();
+      if (vs) fd.append('voice_script', vs);
+      var t2vcs = $('t2vCharScript').value.trim();
+      if (t2vcs) { fd.append('character_script', t2vcs); fd.append('character_voice', vidCharVoice); }
+    } else if (sub === 'img2video') {
+      if (i2vFiles.length === 0) { toast('请上传至少1张图片'); return; }
+      var vs = $('i2vVideoDesc').value.trim();
+      if (vs.length < 2) { toast('请输入视频描述'); return; }
+      if (!i2vStyle) { toast('请选择风格'); return; }
+      fd.append('prompt', vs);
+      fd.append('style_id', i2vStyle);
+      fd.append('mode', 'img2video');
+      fd.append('voice_id', i2vVoice);
+      var i2vcs = $('i2vCharScript') ? $('i2vCharScript').value.trim() : '';
+      if (i2vcs) { fd.append('character_script', i2vcs); fd.append('character_voice', i2vCharVoice); }
+      i2vFiles.forEach(function(fl, i) { fd.append('files', fl); });
+    }
+  }
+
+  $('genBtn').disabled = true;
+  $('statusBar').className = 'status-bar loading';
+  $('statusBar').innerHTML = '<div class="spinner"></div>正在上传…';
+
+  try {
+    var ctrl = new AbortController();
+    var timeoutMs = 500000;
+    var tmt = setTimeout(function() { ctrl.abort(); }, timeoutMs);
+    var r = await fetch(R(url), { method: 'POST', body: fd, signal: ctrl.signal });
+    clearTimeout(tmt);
+    if (!r.ok) { var e = await r.json().catch(function() { return null; }); throw new Error(e && e.detail ? e.detail : '请求失败 (' + r.status + ')'); }
+    startTimer();
+    await handleResult(r, isCopy);
+  } catch(e) {
+    stopTimer();
+    var isVidMode = sub === 'video2text';
+    var msg;
+    if (e.name === 'AbortError') {
+      msg = isVidMode ? '视频上传超时，请尝试压缩视频或使用更小的文件（建议<15MB）' : '上传超时，请检查网络后重试';
+    } else {
+      msg = e.message || '网络异常';
+    }
+    $('statusBar').className = 'status-bar error';
+    $('statusBar').textContent = '✕ ' + msg;
+  } finally {
+    $('genBtn').disabled = false;
+    $('btnText').textContent = btnLabels[sub] || '开始创作';
+  }
+});
+
+async function handleResult(r, isCopy) {
+  if (isCopy) {
+    var d = await r.json().catch(function() { return null; });
+    if (d && d.status === 'done') {
+      stopTimer(); ok();
+      if (d.multi_text) { showMulti(d.multi_text); }
+      else { showCopy(d.text, d.style); copyResultText = d.text; }
+      return;
+    }
+    if (d && d.status === 'failed') {
+      stopTimer();
+      $('statusBar').className = 'status-bar error';
+      $('statusBar').textContent = '✕ ' + (d.error || '生成失败');
+      return;
+    }
+    return;
+  }
+
+  if (r.headers.get('X-Task-Status') === 'done') {
+    var iv = r.headers.get('X-Media-Type') === 'video';
+    var relDl = r.headers.get('X-Download-Url') || '';
+    lastDlUrl = relDl ? ACTIVE_API + relDl : '';
+    lastMediaType = iv ? 'video' : 'image';
+
+    // Display media from server URL
+    if (iv) {
+      $('resultVideo').style.display = 'none';
+      $('resultVideoWrap').style.display = 'block';
+      $('resultImg').style.display = 'none';
+      // Poster: use a dark placeholder since we can't snapshot video
+      $('resultVideoPoster').src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="720" height="405" viewBox="0 0 720 405"><rect fill="#1a1a2e" width="720" height="405"/><text fill="#d4a853" font-family="sans-serif" font-size="24" text-anchor="middle" x="360" y="200">🎬 视频已生成</text><text fill="#888" font-family="sans-serif" font-size="14" text-anchor="middle" x="360" y="230">点击播放 · 长按保存</text></svg>');
+      // Click poster to open raw MP4 URL (WeChat native player supports long-press save)
+      $('resultVideoWrap').onclick = function() {
+        var a = document.createElement('a');
+        a.href = lastDlUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+    } else {
+      $('resultImg').src = lastDlUrl;
+      $('resultImg').style.display = 'block';
+      $('resultVideo').style.display = 'none';
+      $('resultVideoWrap').style.display = 'none';
+    }
+
+    // Save hint — different text for video vs image
+    var hintEl = $('saveHint');
+    if (!hintEl) {
+      hintEl = document.createElement('div');
+      hintEl.id = 'saveHint';
+      hintEl.className = 'save-hint';
+      $('resultBox').insertBefore(hintEl, $('downloadBtn'));
+    }
+    hintEl.innerHTML = iv
+      ? '<svg><use href="#i-info"/></svg> 点击上方封面 → 播放视频 → 长按视频 → 保存到相册'
+      : '<svg><use href="#i-info"/></svg> 微信：长按上方图片 → 弹出菜单 → 保存图片到相册';
+
+    $('copyResult').style.display = 'none';
+    $('resultBox').classList.add('show');
+    $('downloadBtn').style.display = '';
+    stopTimer(); ok();
+
+    $('downloadBtn').innerHTML = iv
+      ? ('<svg><use href="#i-vid"/></svg>打开视频 · 长按保存')
+      : ('<svg><use href="#i-info"/></svg>长按图片保存到相册');
+    $('downloadBtn').onclick = function(e) {
+      e.preventDefault();
+      if (iv) {
+        var a = document.createElement('a');
+        a.href = lastDlUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } else {
+        toast('请直接长按上方图片，弹出菜单后选"保存图片"');
+      }
+    };
+
+    $('resultBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  var s2 = await r.json().catch(function() { return null; });
+  if (s2 && s2.status === 'failed') {
+    stopTimer();
+    $('statusBar').className = 'status-bar error';
+    $('statusBar').textContent = '✕ ' + (s2.error || '生成失败');
+    return;
+  }
+}
+
+// ---- Action buttons ----
+$('btnCopy').addEventListener('click', function() {
+  var t = (multiStyleData ? Object.values(multiStyleData)[currentStylePill] : copyResultText) || '';
+  if (t) navigator.clipboard.writeText(t).then(function() { toast('已复制'); }).catch(function() { toast('复制失败'); });
+});
+
+$('btnEditToggle').addEventListener('click', function() {
+  editingCopy = !editingCopy;
+  $('btnEditToggle').innerHTML = editingCopy ? '<svg><use href="#i-check"/></svg>完成' : '<svg><use href="#i-edit"/></svg>编辑';
+  if (editingCopy) {
+    var t = esc((multiStyleData ? Object.values(multiStyleData)[currentStylePill] : copyResultText) || '');
+    $('editBlock').innerHTML = '<textarea id="editTextarea">' + t + '</textarea>';
+    $('editBlock').classList.add('show');
+    $('copyText').style.display = 'none';
+  } else {
+    var et = $('editTextarea');
+    if (et) {
+      var nt = et.value;
+      if (multiStyleData) {
+        multiStyleData[Object.keys(multiStyleData)[currentStylePill]] = nt;
+        $('copyText').textContent = nt;
+      } else {
+        copyResultText = nt;
+        $('copyText').textContent = nt;
+      }
+      $('editBlock').classList.remove('show');
+      $('copyText').style.display = 'block';
+    }
+  }
+});
+
+$('btnMultiStyle').addEventListener('click', async function() {
+  var bt = (multiStyleData ? Object.values(multiStyleData)[currentStylePill] : copyResultText) || '';
+  if (bt.length < 10) { toast('文案太短'); return; }
+  $('btnMultiStyle').disabled = true;
+  $('btnMultiStyle').innerHTML = '<div class="spinner"></div>生成中';
+  try {
+    var fd = new FormData();
+    fd.append('mode', 'multi_style');
+    fd.append('free_text', bt);
+    var r = await fetch(R('/generate-copy'), { method: 'POST', body: fd });
+    var j = await r.json().catch(function() { return null; });
+    if (j && j.status === 'done' && j.multi_text) { showMulti(j.multi_text); ok(); }
+    else if (j && j.status === 'failed') { toast('失败: ' + (j.error || '')); }
+    else { toast('请求失败'); }
+  } catch(e) { toast('请求失败'); }
+  finally {
+    $('btnMultiStyle').disabled = false;
+    $('btnMultiStyle').innerHTML = '<svg><use href="#i-refresh"/></svg>更多风格';
+  }
+});
+
+// ---- Init ----
+function init() {
+  renderSubs();
+  switchPanel();
+  loadStyles('image', 'imgStylesGrid');
+  loadStyles('image', 'img2imgStylesGrid');
+  loadStyles('image', 'i2vStylesGrid');
+  loadStyles('video', 'vidStylesGrid');
+  loadVoices('t2vVoiceRow');
+  loadVoices('t2vCharVoiceRow');
+  loadVoices('i2vVoiceRow');
+  loadVoices('i2vCharVoiceRow');
+  loadI2iModels();
+  loadT2iModels();
+  loadT2vModels();
+}
+init();
+</script>
+</body>
+</html>
